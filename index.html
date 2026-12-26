@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhatsApp Recap Studio — Cinematic Chat Wrapped</title>
+    <title>WhatsApp Recap Studio — Masterpiece Chat Wrapped</title>
 
     <!-- Google Font: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,11 +13,11 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- JSZip (Read WhatsApp .zip exports directly in browser) & Tone.js (Recap Synth Audio) -->
+    <!-- JSZip (Unzip WhatsApp .zip exports locally) & Tone.js (3-Mood Procedural Synth Engine) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
-    <!-- Tailwind Custom Theme & Keyframe Animations -->
+    <!-- Tailwind Custom Theme & Animations -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -36,8 +36,8 @@
                             '50%': { transform: 'translateY(-10px)' },
                         },
                         pulseGlow: {
-                            '0%, 100%': { opacity: '0.55', transform: 'scale(1)' },
-                            '50%': { opacity: '0.85', transform: 'scale(1.06)' },
+                            '0%, 100%': { opacity: '0.5', transform: 'scale(1)' },
+                            '50%': { opacity: '0.85', transform: 'scale(1.07)' },
                         }
                     },
                     animation: {
@@ -52,6 +52,9 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen overflow-x-hidden selection:bg-emerald-500 selection:text-slate-950">
 
+    <!-- Fullscreen Confetti Celebration Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
     <!-- Ambient Background Glow Orbs -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
         <div class="absolute -top-32 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl animate-pulseGlow"></div>
@@ -62,47 +65,73 @@
     <!-- =========================================================
          TOP NAVIGATION BAR
     ========================================================== -->
-    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-white/10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2 sm:gap-3">
             <!-- Brand -->
-            <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group cursor-pointer">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+            <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
                     <svg class="w-5 h-5 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
                 </div>
                 <div>
-                    <span class="block text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+                    <span class="block text-sm sm:text-lg font-extrabold tracking-tight text-white leading-none">
                         WhatsApp <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-300">Recap</span>
                     </span>
-                    <span class="block text-[11px] font-medium text-slate-400 mt-0.5">YouTube-Style Chat Wrapped</span>
+                    <span class="block text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5">Masterpiece Edition</span>
                 </div>
             </button>
 
             <!-- Right Controls -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-semibold">
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <span class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-xs font-semibold">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
-                    <span>100% Private · Local Only</span>
+                    <span>100% Private · Offline</span>
                 </span>
 
-                <button id="musicToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-slate-200 transition-all cursor-pointer">
-                    <span id="musicIcon">🔇</span>
-                    <span id="musicText" class="hidden sm:inline">Beat Off</span>
-                </button>
+                <!-- Music Mood Selector + Toggle -->
+                <div class="inline-flex items-center rounded-xl bg-white/5 border border-white/15 p-0.5">
+                    <button id="musicToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-white/10 text-xs font-semibold text-slate-200 transition-all cursor-pointer">
+                        <span id="musicIcon">🔇</span>
+                        <span id="musicText" class="hidden sm:inline">Beat Off</span>
+                    </button>
+                    <select id="musicMoodSelect" aria-label="Music Mood" class="bg-transparent text-[11px] sm:text-xs font-semibold text-emerald-300 pr-2 py-1.5 focus:outline-none cursor-pointer">
+                        <option value="lofi" class="bg-slate-900 text-white">Lo-Fi</option>
+                        <option value="pop" class="bg-slate-900 text-white">Pop</option>
+                        <option value="synth" class="bg-slate-900 text-white">Synth</option>
+                    </select>
+                </div>
 
-                <button id="newRecapBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
-                    <span>+ New Chat</span>
+                <button id="newRecapBtn" type="button" class="hidden items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
+                    <span>+ New</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- =========================================================
+         ASYNC PARSING PROGRESS OVERLAY (FOR HUGE CHATS)
+    ========================================================== -->
+    <div id="parsingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="w-full max-w-sm p-7 rounded-3xl bg-slate-900 border border-white/15 shadow-2xl text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-2xl animate-bounce">
+                ⚡
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-white">Crafting Your Recap...</h3>
+                <p id="parsingStatusText" class="text-xs text-slate-400 mt-1">Reading messages locally...</p>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="parsingProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-fuchsia-400 transition-all duration-150" style="width: 10%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
          GLOBAL TOAST NOTIFICATION (NO ALERT() USED)
     ========================================================== -->
     <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900/95 border border-emerald-400/40 text-white text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none translate-y-4 max-w-[92vw] text-center">
-        Toast message
+        Notification
     </div>
 
     <!-- =========================================================
@@ -114,7 +143,7 @@
         <section class="text-center max-w-3xl mx-auto mb-10">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-fuchsia-500/15 border border-fuchsia-400/30 text-fuchsia-300 text-xs font-bold uppercase tracking-widest mb-5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>2026 Edition · Cinematic Story + Analytics</span>
+                <span>2026 Wrapped · 10-Slide Interactive Story + Viral Radar</span>
             </div>
 
             <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-[1.08] mb-4">
@@ -123,7 +152,7 @@
             </h1>
 
             <p class="text-slate-400 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto mb-7">
-                Discover who carries the chat, your 3 AM late-night streaks, top emojis, inside-joke catchphrases, and download a shareable Recap poster — all inside your browser.
+                Interactive Guess Quiz, Deleted Message Secrets, Ghosting Radar, 365-Day Heatmap, Member Roast Cards, Hindi/Hinglish word support, and 4-Theme HD Story Posters — 100% offline in your browser.
             </p>
 
             <!-- Instant Demo CTA -->
@@ -157,6 +186,28 @@
             <!-- Inline Error / Info Banner -->
             <div id="inputError" class="hidden mb-5 p-4 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-rose-200 text-xs sm:text-sm leading-relaxed"></div>
 
+            <!-- Optional Custom Group / Chat Photo Upload Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-950/70 border border-white/10 mb-5">
+                <div class="flex items-center gap-3">
+                    <div id="dpPreviewWrap" class="w-11 h-11 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center overflow-hidden shrink-0 text-lg">
+                        🖼️
+                    </div>
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-white">Optional: Add Group / Chat Photo</p>
+                        <p class="text-[11px] text-slate-400">Appears on your Intro Slide &amp; HD PNG Poster</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="chatAvatarInput" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white cursor-pointer transition-all">
+                        Choose Photo
+                    </label>
+                    <button id="clearAvatarBtn" type="button" class="hidden px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs font-bold cursor-pointer">
+                        Remove
+                    </button>
+                    <input id="chatAvatarInput" type="file" accept="image/*" class="hidden">
+                </div>
+            </div>
+
             <!-- TAB A: File Upload (.txt or .zip) -->
             <div id="tab-file" class="input-tab-panel">
                 <label for="chatFileInput" id="dropZone" class="flex flex-col items-center justify-center text-center p-8 sm:p-12 rounded-2xl border-2 border-dashed border-emerald-400/40 bg-emerald-500/5 hover:bg-emerald-500/10 hover:border-emerald-400 transition-all cursor-pointer">
@@ -164,7 +215,7 @@
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
                     </div>
                     <p class="text-base sm:text-lg font-bold text-white mb-1">Drop your WhatsApp <span class="text-emerald-400">.txt</span> or <span class="text-cyan-400">.zip</span> export here</p>
-                    <p class="text-xs sm:text-sm text-slate-400 mb-4">Supports Android &amp; iOS exported chats (both 12-hour &amp; 24-hour formats)</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4">Supports Android &amp; iOS · English, Hindi &amp; Hinglish · Handles 100,000+ messages smoothly</p>
                     <span class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold border border-white/15">
                         Choose File from Device
                     </span>
@@ -187,10 +238,10 @@
                 </button>
             </div>
 
-            <!-- TAB C: Paste Direct .txt Link (with E2EE Transparency Note) -->
+            <!-- TAB C: Paste Direct .txt Link (with E2EE Note) -->
             <div id="tab-link" class="input-tab-panel hidden space-y-4">
                 <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs sm:text-sm leading-relaxed">
-                    <strong class="text-amber-300">Note about WhatsApp Links:</strong> Regular WhatsApp links (<code class="px-1.5 py-0.5 rounded bg-black/30">wa.me/...</code> or <code class="px-1.5 py-0.5 rounded bg-black/30">chat.whatsapp.com/...</code>) are <strong>End-to-End Encrypted</strong>, so no website can legally or technically read messages from them. However, if you uploaded your exported <code class="px-1.5 py-0.5 rounded bg-black/30">.txt</code> file to a direct raw URL (like GitHub Raw or Pastebin Raw), paste it below — or simply use the <strong>Upload .txt / .zip</strong> tab!
+                    <strong class="text-amber-300">Note about WhatsApp Links:</strong> Regular WhatsApp links (<code class="px-1.5 py-0.5 rounded bg-black/30">wa.me/...</code> or <code class="px-1.5 py-0.5 rounded bg-black/30">chat.whatsapp.com/...</code>) are <strong>End-to-End Encrypted</strong>, so no website can read messages from them directly. If you hosted your exported <code class="px-1.5 py-0.5 rounded bg-black/30">.txt</code> at a direct raw URL (like GitHub Raw), paste it below — or use the <strong>📁 Upload .txt / .zip</strong> tab!
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <input id="chatUrlInput" type="url" placeholder="https://raw.githubusercontent.com/.../chat.txt" class="flex-1 px-4 py-3.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
@@ -205,18 +256,18 @@
         <section id="exportGuide" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="p-5 rounded-2xl bg-slate-900/60 border border-white/10">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold text-sm mb-3">1</span>
-                <h3 class="font-bold text-white text-sm mb-1">Open Your WhatsApp Chat</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">Open any personal or group chat on WhatsApp, tap the <strong>⋮ (3 dots)</strong> on Android or the <strong>Chat Name</strong> on iPhone.</p>
+                <h3 class="font-bold text-white text-sm mb-1">Open Chat on Your Phone</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">On Android tap <strong>⋮ → More → Export chat</strong> (or Settings → Chats → Chat history). On iPhone tap the <strong>Chat Name → Export Chat</strong>.</p>
             </div>
             <div class="p-5 rounded-2xl bg-slate-900/60 border border-white/10">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-cyan-500/20 text-cyan-300 font-extrabold text-sm mb-3">2</span>
-                <h3 class="font-bold text-white text-sm mb-1">Tap Export Chat → Without Media</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">Select <strong>More → Export Chat → Without Media</strong>. WhatsApp creates a lightweight <code class="text-slate-200">.txt</code> or <code class="text-slate-200">.zip</code> file in seconds.</p>
+                <h3 class="font-bold text-white text-sm mb-1">Choose "Without Media"</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Select <strong>Without Media</strong> to get a fast, lightweight <code class="text-slate-200">.txt</code> or <code class="text-slate-200">.zip</code> file in seconds.</p>
             </div>
             <div class="p-5 rounded-2xl bg-slate-900/60 border border-white/10">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 font-extrabold text-sm mb-3">3</span>
-                <h3 class="font-bold text-white text-sm mb-1">Upload &amp; Watch Your Recap</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">Drop the file above. Everything runs offline inside your browser — zero servers, zero data stored.</p>
+                <h3 class="font-bold text-white text-sm mb-1">Upload &amp; Filter Any Year</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">Multi-year export? Filter by <strong>2026 Only</strong>, <strong>Last 30 Days</strong>, or <strong>All Time</strong> with one click — 100% private.</p>
             </div>
         </section>
     </main>
@@ -224,10 +275,10 @@
     <!-- =========================================================
          VIEW 2: RECAP EXPERIENCE (STORY PLAYER + FULL DASHBOARD)
     ========================================================== -->
-    <section id="recapView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <section id="recapView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
 
-        <!-- View Mode Switcher Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <!-- Top Action & Mode Switcher Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div class="inline-flex p-1.5 rounded-2xl bg-slate-900 border border-white/10">
                 <button id="modeStoryBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 transition-all cursor-pointer">
                     🎬 Story Recap
@@ -237,44 +288,58 @@
                 </button>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button id="downloadPosterBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-fuchsia-500/25 transition-all cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
-                    <span>Download Poster</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="openPosterStudioBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-violet-500 hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-lg shadow-fuchsia-500/25 transition-all cursor-pointer">
+                    <span>🎨 Poster Studio</span>
                 </button>
-                <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer">
-                    <span>📋 Copy Stats</span>
+                <button id="shareWhatsAppTopBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <span>📲 Share</span>
+                </button>
+                <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer">
+                    <span>📋 Copy</span>
                 </button>
             </div>
         </div>
 
+        <!-- Year / Date-Range Filter Pill Bar -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0 mr-1">📅 Timeframe:</span>
+            <div id="dateFilterPills" class="flex items-center gap-1.5">
+                <!-- Dynamically populated: All Time, Years (2026, 2025...), Last 30 Days -->
+            </div>
+        </div>
+
         <!-- -----------------------------------------------------
-             SUB-VIEW A: YOUTUBE-STYLE CINEMATIC STORY PLAYER
+             SUB-VIEW A: 10-SLIDE CINEMATIC STORY PLAYER
         ------------------------------------------------------ -->
         <div id="storySection" class="flex flex-col items-center">
-            <div id="storyStage" class="relative w-full max-w-md min-h-[600px] sm:min-h-[640px] rounded-[32px] overflow-hidden border border-white/20 shadow-2xl flex flex-col justify-between p-6 sm:p-7 select-none transition-all duration-500">
+            <div id="storyStage" class="relative w-full max-w-md min-h-[620px] sm:min-h-[660px] rounded-[32px] overflow-hidden border border-white/20 shadow-2xl flex flex-col justify-between p-5 sm:p-7 select-none transition-all duration-500 touch-pan-y">
 
-                <!-- Top Progress Bars + Controls -->
+                <!-- Top Real-Time Progress Bars + Header -->
                 <div class="relative z-20">
-                    <div id="storyProgressBars" class="grid grid-cols-8 gap-1.5 mb-4">
-                        <!-- Dynamically populated 8 story segments -->
+                    <div id="storyProgressBars" class="grid grid-cols-10 gap-1 mb-3.5">
+                        <!-- Dynamically populated 10 animated story segments -->
                     </div>
-                    <div class="flex items-center justify-between text-xs text-white/85">
+                    <div class="flex items-center justify-between gap-2 text-xs text-white/90">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-emerald-300 shrink-0"></span>
+                            <span id="storyMiniAvatar" class="w-6 h-6 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-[11px] overflow-hidden shrink-0">💬</span>
                             <span id="storyChatTitle" class="font-bold truncate">WhatsApp Recap</span>
+                            <span id="storyHoldBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">PAUSED</span>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span id="storySlideCounter" class="px-2 py-0.5 rounded-full bg-black/30 font-semibold">1 / 8</span>
-                            <button id="storyAutoBtn" type="button" class="px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 font-semibold cursor-pointer">
-                                ⏸ Auto
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="saveCurrentSlideBtn" type="button" title="Save this slide as PNG" class="px-2 py-1 rounded-full bg-black/35 hover:bg-black/55 font-bold cursor-pointer">
+                                📸
+                            </button>
+                            <span id="storySlideCounter" class="px-2 py-0.5 rounded-full bg-black/30 font-semibold">1 / 10</span>
+                            <button id="storyAutoBtn" type="button" class="px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/55 font-semibold cursor-pointer">
+                                ⏸
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Dynamic Slide Content Mount -->
-                <div id="storySlideContent" class="relative z-20 flex-1 flex flex-col justify-center py-6">
+                <div id="storySlideContent" class="relative z-20 flex-1 flex flex-col justify-center py-5">
                     <!-- Rendered dynamically per slide -->
                 </div>
 
@@ -290,20 +355,25 @@
             </div>
 
             <p class="text-xs text-slate-500 mt-4 text-center">
-                Tip: Use <span class="text-slate-300 font-semibold">← / → Arrow keys</span> or <span class="text-slate-300 font-semibold">Swipe Left / Right</span> to flip slides.
+                Tip: <span class="text-slate-300 font-semibold">Hold anywhere</span> to pause · <span class="text-slate-300 font-semibold">Tap edges / Swipe / Arrow keys</span> to flip slides.
             </p>
         </div>
 
         <!-- -----------------------------------------------------
-             SUB-VIEW B: FULL ANALYTICS BENTO DASHBOARD
+             SUB-VIEW B: FULL MASTERPIECE BENTO DASHBOARD
         ------------------------------------------------------ -->
         <div id="dashboardSection" class="hidden space-y-6">
             <!-- Header Banner -->
             <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-emerald-500/20 via-slate-900 to-fuchsia-600/20 border border-white/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <span id="dashDateRange" class="inline-block px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2"></span>
-                    <h2 id="dashTitle" class="text-2xl sm:text-4xl font-black text-white tracking-tight"></h2>
-                    <p id="dashVibeLine" class="text-slate-300 text-sm sm:text-base mt-1"></p>
+                <div class="flex items-center gap-4">
+                    <div id="dashAvatarWrap" class="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-3xl overflow-hidden shrink-0">
+                        🔥
+                    </div>
+                    <div>
+                        <span id="dashDateRange" class="inline-block px-3 py-1 rounded-full bg-white/10 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1.5"></span>
+                        <h2 id="dashTitle" class="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight"></h2>
+                        <p id="dashVibeLine" class="text-slate-300 text-sm sm:text-base mt-1"></p>
+                    </div>
                 </div>
                 <div id="dashVibeBadge" class="px-5 py-3 rounded-2xl bg-black/40 border border-white/15 text-center shrink-0"></div>
             </div>
@@ -311,13 +381,43 @@
             <!-- 4 KPI Cards -->
             <div id="dashKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-            <!-- Charts Row: Leaderboard & 24-Hour Clock -->
+            <!-- GitHub-Style 365-Day Activity Heatmap -->
+            <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white">🟩 Daily Activity Heatmap</h3>
+                        <p class="text-xs text-slate-400">Hover or tap any square to inspect exact daily volume</p>
+                    </div>
+                    <div id="heatmapTooltipBadge" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                        Select a day
+                    </div>
+                </div>
+                <div class="overflow-x-auto pb-2">
+                    <div id="heatmapGrid" class="inline-flex gap-1 min-w-max"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-slate-500 mt-3">
+                    <span id="heatmapSpanLabel">Activity timeline</span>
+                    <div class="flex items-center gap-1.5">
+                        <span>Less</span>
+                        <span class="w-3 h-3 rounded-sm bg-slate-800"></span>
+                        <span class="w-3 h-3 rounded-sm bg-emerald-900"></span>
+                        <span class="w-3 h-3 rounded-sm bg-emerald-700"></span>
+                        <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                        <span class="w-3 h-3 rounded-sm bg-emerald-300"></span>
+                        <span>More</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard (Clickable for Member Deep-Dive!) + 24-Hour Clock -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Who Carries the Chat -->
                 <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
-                    <h3 class="text-lg font-extrabold text-white mb-1">👑 Chat Leaderboard</h3>
-                    <p class="text-xs text-slate-400 mb-5">Message share &amp; average message length per member</p>
-                    <div id="dashLeaderboard" class="space-y-4"></div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <h3 class="text-lg font-extrabold text-white">👑 Chat Leaderboard</h3>
+                        <span class="text-[11px] font-semibold text-emerald-400">Tap any member for Roast Card →</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-5">Message share &amp; average words per message</p>
+                    <div id="dashLeaderboard" class="space-y-3"></div>
                 </div>
 
                 <!-- 24-Hour Activity Chart -->
@@ -336,12 +436,31 @@
                 </div>
             </div>
 
+            <!-- Viral Radar: Ghosting, Deleted Messages, Dry Texters, Drama & First/Longest Message -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Viral Chaos & Drama Radar -->
+                <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
+                    <h3 class="text-lg font-extrabold text-white mb-1">🕵️ Viral Chaos &amp; Ghosting Radar</h3>
+                    <p class="text-xs text-slate-400 mb-4">The secret stats everyone screenshots for the group</p>
+                    <div id="dashViralGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- First Message & Longest Rant -->
+                <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10 flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white mb-1">📜 Legendary Moments</h3>
+                        <p class="text-xs text-slate-400 mb-4">Where it started &amp; the biggest paragraph ever dropped</p>
+                    </div>
+                    <div id="dashMoments" class="space-y-3.5 flex-1"></div>
+                </div>
+            </div>
+
             <!-- Monthly Activity Timeline -->
             <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div>
                         <h3 class="text-lg font-extrabold text-white mb-1">📈 Monthly Activity Timeline</h3>
-                        <p class="text-xs text-slate-400">Message momentum across the year</p>
+                        <p class="text-xs text-slate-400">Message momentum across months</p>
                     </div>
                     <span id="dashBusiestDayBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold"></span>
                 </div>
@@ -350,49 +469,123 @@
 
             <!-- Emojis + Catchphrases + Awards -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Top Emojis -->
                 <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
                     <h3 class="text-lg font-extrabold text-white mb-1">😂 Top Emojis</h3>
                     <p class="text-xs text-slate-400 mb-4">Most used reactions</p>
                     <div id="dashEmojis" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Signature Catchphrases -->
                 <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
                     <h3 class="text-lg font-extrabold text-white mb-1">🗣️ Signature Words</h3>
-                    <p class="text-xs text-slate-400 mb-4">Your chat's most iconic words</p>
+                    <p class="text-xs text-slate-400 mb-4">English, Hindi &amp; Hinglish catchphrases</p>
                     <div id="dashWords" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- Superlative Awards -->
                 <div class="p-6 rounded-3xl bg-slate-900/80 border border-white/10">
                     <h3 class="text-lg font-extrabold text-white mb-1">🏆 Squad Awards</h3>
-                    <p class="text-xs text-slate-400 mb-4">Special titles earned in this chat</p>
+                    <p class="text-xs text-slate-400 mb-4">Official superlatives earned</p>
                     <div id="dashAwards" class="space-y-2.5"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Hidden Offscreen Canvas for Generating High-Res 1080x1920 Shareable PNG Poster -->
-    <canvas id="posterCanvas" width="1080" height="1920" class="hidden"></canvas>
+    <!-- =========================================================
+         MODAL 1: INDIVIDUAL MEMBER DEEP-DIVE & ROAST CARD
+    ========================================================== -->
+    <div id="memberModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
+        <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/15 shadow-2xl p-6 sm:p-7 relative">
+            <button id="closeMemberModalBtn" type="button" aria-label="Close member profile" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center cursor-pointer">
+                ✕
+            </button>
+            <div id="memberModalBody"></div>
+        </div>
+    </div>
 
     <!-- =========================================================
-         JAVASCRIPT: PARSER, ANALYTICS ENGINE, STORY PLAYER & AUDIO
+         MODAL 2: 4-THEME POSTER STUDIO & NATIVE WHATSAPP SHARE
+    ========================================================== -->
+    <div id="posterStudioModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-slate-900 border border-white/15 shadow-2xl p-5 sm:p-7 relative">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-xl font-black text-white">🎨 Recap Poster Studio</h3>
+                    <p class="text-xs text-slate-400">Pick a designer skin &amp; share directly to WhatsApp Status</p>
+                </div>
+                <button id="closePosterModalBtn" type="button" aria-label="Close poster studio" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 4 Designer Theme Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+                <button type="button" data-poster-theme="emerald" class="poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-emerald-400 bg-emerald-500/20 text-emerald-200 cursor-pointer transition-all">
+                    ⚡ Cyber Emerald
+                </button>
+                <button type="button" data-poster-theme="acid" class="poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5 text-slate-300 hover:text-white cursor-pointer transition-all">
+                    🟢 Spotify Acid
+                </button>
+                <button type="button" data-poster-theme="sunset" class="poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5 text-slate-300 hover:text-white cursor-pointer transition-all">
+                    🌅 Sunset Gold
+                </button>
+                <button type="button" data-poster-theme="minimal" class="poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5 text-slate-300 hover:text-white cursor-pointer transition-all">
+                    🖤 Minimal Glass
+                </button>
+            </div>
+
+            <!-- Live Preview Canvas (Scaled down smoothly while keeping 1080x1920 crispness) -->
+            <div class="flex justify-center bg-slate-950/70 rounded-2xl p-4 border border-white/10 mb-5">
+                <canvas id="posterCanvas" width="1080" height="1920" class="w-full max-w-[270px] sm:max-w-[300px] h-auto rounded-2xl shadow-2xl border border-white/15"></canvas>
+            </div>
+
+            <!-- Export & Share Actions -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button id="studioShareBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-sm shadow-lg cursor-pointer transition-all">
+                    📲 Share to WhatsApp
+                </button>
+                <button id="studioDownloadBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-extrabold text-sm shadow-lg cursor-pointer transition-all">
+                    ⬇ Download HD PNG
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Offscreen Canvas for Saving Individual Story Slides -->
+    <canvas id="slideExportCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+    <!-- =========================================================
+         JAVASCRIPT ENGINE: ASYNC PARSER, VIRAL ANALYTICS, 10-SLIDE
+         INTERACTIVE STORY, CONFETTI, 4-THEME POSTERS & 3-MOOD AUDIO
     ========================================================== -->
     <script>
         (function () {
             'use strict';
 
             /* ---------------------------------------------------------
-               1. GLOBAL STATE & DOM ELEMENTS
+               1. GLOBAL STATE & DOM REFERENCES
             ---------------------------------------------------------- */
+            let rawParsedMessages = [];
+            let rawChatTitle = 'WhatsApp Recap';
+            let activeFilter = 'all';
             let currentStats = null;
-            let currentSlideIdx = 0;
-            const TOTAL_SLIDES = 8;
-            let autoPlayEnabled = true;
-            let autoPlayTimer = null;
+            let customAvatarImg = null;
+            let customAvatarUrl = '';
 
+            // Story Player State
+            const TOTAL_SLIDES = 10;
+            const SLIDE_DURATION_MS = 6500;
+            let currentSlideIdx = 0;
+            let autoPlayEnabled = true;
+            let isHoldingStory = false;
+            let slideElapsedMs = 0;
+            let lastStoryTick = 0;
+            let storyRafId = null;
+            let quizState = { answered: false, guessedName: null, correct: false };
+
+            // Poster Theme State
+            let activePosterTheme = 'emerald';
+
+            // DOM Elements
             const uploadView = document.getElementById('uploadView');
             const recapView = document.getElementById('recapView');
             const storySection = document.getElementById('storySection');
@@ -400,13 +593,22 @@
             const newRecapBtn = document.getElementById('newRecapBtn');
             const inputError = document.getElementById('inputError');
             const toastBox = document.getElementById('toastBox');
+            const parsingOverlay = document.getElementById('parsingOverlay');
+            const parsingStatusText = document.getElementById('parsingStatusText');
+            const parsingProgressBar = document.getElementById('parsingProgressBar');
 
             const storyStage = document.getElementById('storyStage');
             const storyProgressBars = document.getElementById('storyProgressBars');
             const storySlideContent = document.getElementById('storySlideContent');
             const storyChatTitle = document.getElementById('storyChatTitle');
+            const storyMiniAvatar = document.getElementById('storyMiniAvatar');
+            const storyHoldBadge = document.getElementById('storyHoldBadge');
             const storySlideCounter = document.getElementById('storySlideCounter');
             const storyAutoBtn = document.getElementById('storyAutoBtn');
+
+            const memberModal = document.getElementById('memberModal');
+            const memberModalBody = document.getElementById('memberModalBody');
+            const posterStudioModal = document.getElementById('posterStudioModal');
 
             /* ---------------------------------------------------------
                2. TOAST & ERROR HELPERS (ZERO ALERT() USAGE)
@@ -420,7 +622,7 @@
                 toastTimer = setTimeout(() => {
                     toastBox.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
                     toastBox.classList.remove('opacity-100', 'translate-y-0');
-                }, 2600);
+                }, 2700);
             }
 
             function showInputError(htmlMsg) {
@@ -434,57 +636,186 @@
             }
 
             /* ---------------------------------------------------------
-               3. TONE.JS SYNTH RECAP AUDIO ENGINE (OPTIONAL BEAT)
+               3. FULLSCREEN CONFETTI ENGINE (<canvas>)
+            ---------------------------------------------------------- */
+            const confettiCanvas = document.getElementById('confettiCanvas');
+            const confettiCtx = confettiCanvas.getContext('2d');
+            let confettiPieces = [];
+            let confettiAnimating = false;
+
+            function resizeConfetti() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeConfetti);
+            resizeConfetti();
+
+            function launchConfetti(count = 90) {
+                const colors = ['#34d399', '#22d3ee', '#f472b6', '#fbbf24', '#a78bfa', '#ffffff'];
+                for (let i = 0; i < count; i++) {
+                    confettiPieces.push({
+                        x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+                        y: confettiCanvas.height * 0.35 + (Math.random() - 0.5) * 120,
+                        vx: (Math.random() - 0.5) * 13,
+                        vy: -Math.random() * 12 - 3,
+                        w: 6 + Math.random() * 7,
+                        h: 5 + Math.random() * 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 0.25,
+                        life: 1.0
+                    });
+                }
+                if (!confettiAnimating) {
+                    confettiAnimating = true;
+                    requestAnimationFrame(tickConfetti);
+                }
+            }
+
+            function tickConfetti() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                for (let i = confettiPieces.length - 1; i >= 0; i--) {
+                    const p = confettiPieces[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.32;
+                    p.vx *= 0.99;
+                    p.rot += p.vRot;
+                    p.life -= 0.012;
+                    if (p.life <= 0 || p.y > confettiCanvas.height + 30) {
+                        confettiPieces.splice(i, 1);
+                        continue;
+                    }
+                    confettiCtx.save();
+                    confettiCtx.globalAlpha = Math.max(0, p.life);
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate(p.rot);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
+                }
+                if (confettiPieces.length > 0) {
+                    requestAnimationFrame(tickConfetti);
+                } else {
+                    confettiAnimating = false;
+                }
+            }
+
+            /* ---------------------------------------------------------
+               4. ODOMETER NUMBER ROLL-UP ANIMATOR
+            ---------------------------------------------------------- */
+            function animateOdometers(container) {
+                const els = container.querySelectorAll('[data-count-to]');
+                els.forEach((el) => {
+                    const target = parseInt(el.dataset.countTo, 10) || 0;
+                    const suffix = el.dataset.suffix || '';
+                    const duration = 850;
+                    const start = performance.now();
+                    function step(now) {
+                        const progress = Math.min(1, (now - start) / duration);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        el.textContent = Math.round(target * eased).toLocaleString() + suffix;
+                        if (progress < 1) requestAnimationFrame(step);
+                    }
+                    requestAnimationFrame(step);
+                });
+            }
+
+            /* ---------------------------------------------------------
+               5. TONE.JS 3-MOOD SYNTH ENGINE (LO-FI, POP, SYNTHWAVE)
             ---------------------------------------------------------- */
             const AudioEngine = {
                 isPlaying: false,
                 initialized: false,
+                mood: 'lofi',
                 synth: null,
                 bass: null,
-                loop: null,
                 chime: null,
+                loop: null,
+
+                presets: {
+                    lofi: {
+                        bpm: 84,
+                        osc: 'sine',
+                        chords: [
+                            ['F3', 'A3', 'C4', 'E4'],
+                            ['D3', 'F3', 'A3', 'C4'],
+                            ['G3', 'B3', 'D4', 'F4'],
+                            ['C3', 'E3', 'G3', 'B3']
+                        ],
+                        bassNotes: ['F1', 'D1', 'G1', 'C2']
+                    },
+                    pop: {
+                        bpm: 112,
+                        osc: 'triangle',
+                        chords: [
+                            ['C4', 'E4', 'G4'],
+                            ['G3', 'B3', 'D4'],
+                            ['A3', 'C4', 'E4'],
+                            ['F3', 'A3', 'C4']
+                        ],
+                        bassNotes: ['C2', 'G1', 'A1', 'F1']
+                    },
+                    synth: {
+                        bpm: 120,
+                        osc: 'sawtooth',
+                        chords: [
+                            ['A3', 'C4', 'E4'],
+                            ['F3', 'A3', 'C4'],
+                            ['C4', 'E4', 'G4'],
+                            ['G3', 'B3', 'D4']
+                        ],
+                        bassNotes: ['A1', 'F1', 'C2', 'G1']
+                    }
+                },
 
                 init() {
                     if (this.initialized || typeof Tone === 'undefined') return;
                     try {
                         this.synth = new Tone.PolySynth(Tone.Synth, {
-                            oscillator: { type: 'triangle' },
-                            envelope: { attack: 0.04, decay: 0.25, sustain: 0.2, release: 0.6 }
+                            oscillator: { type: 'sine' },
+                            envelope: { attack: 0.05, decay: 0.25, sustain: 0.22, release: 0.7 }
                         }).toDestination();
-                        this.synth.volume.value = -16;
+                        this.synth.volume.value = -17;
 
                         this.bass = new Tone.MembraneSynth().toDestination();
                         this.bass.volume.value = -18;
 
                         this.chime = new Tone.Synth({
                             oscillator: { type: 'sine' },
-                            envelope: { attack: 0.005, decay: 0.15, sustain: 0, release: 0.2 }
+                            envelope: { attack: 0.005, decay: 0.14, sustain: 0, release: 0.2 }
                         }).toDestination();
                         this.chime.volume.value = -14;
 
-                        const chords = [
-                            ['C4', 'E4', 'G4', 'B4'],
-                            ['A3', 'C4', 'E4', 'G4'],
-                            ['F3', 'A3', 'C4', 'E4'],
-                            ['G3', 'B3', 'D4', 'F4']
-                        ];
                         let step = 0;
-
-                        Tone.Transport.bpm.value = 104;
                         this.loop = new Tone.Loop((time) => {
+                            const p = this.presets[this.mood] || this.presets.lofi;
+                            const bar = Math.floor(step / 4) % p.chords.length;
                             if (step % 4 === 0) {
-                                const chord = chords[Math.floor(step / 4) % chords.length];
-                                this.synth.triggerAttackRelease(chord, '2n', time);
+                                this.synth.triggerAttackRelease(p.chords[bar], '2n', time);
                             }
-                            if (step % 2 === 0) {
-                                this.bass.triggerAttackRelease('C2', '16n', time);
+                            if (step % 2 === 0 || (this.mood === 'synth' && step % 1 === 0)) {
+                                this.bass.triggerAttackRelease(p.bassNotes[bar], '16n', time);
                             }
                             step++;
                         }, '8n');
 
+                        this.applyMood(this.mood);
                         this.initialized = true;
                     } catch (_) {
                         this.initialized = false;
+                    }
+                },
+
+                applyMood(newMood) {
+                    this.mood = newMood;
+                    const p = this.presets[newMood] || this.presets.lofi;
+                    if (typeof Tone !== 'undefined') {
+                        Tone.Transport.bpm.value = p.bpm;
+                    }
+                    if (this.synth) {
+                        this.synth.set({ oscillator: { type: p.osc } });
+                        this.synth.volume.value = newMood === 'synth' ? -22 : -17;
                     }
                 },
 
@@ -493,7 +824,6 @@
                         await Tone.start();
                         this.init();
                         if (!this.initialized) return;
-
                         if (this.isPlaying) {
                             this.loop.stop();
                             Tone.Transport.stop();
@@ -505,14 +835,14 @@
                         }
                         updateMusicUI();
                     } catch (_) {
-                        showToast('Audio unavailable in this browser');
+                        showToast('Audio could not start on this browser.');
                     }
                 },
 
                 playSlideChime() {
                     if (!this.isPlaying || !this.chime) return;
                     try {
-                        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'];
+                        const notes = ['C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6', 'G6', 'C7'];
                         this.chime.triggerAttackRelease(notes[currentSlideIdx % notes.length], '16n');
                     } catch (_) {}
                 }
@@ -524,63 +854,83 @@
             }
 
             /* ---------------------------------------------------------
-               4. REALISTIC HINGLISH DEMO CHAT GENERATOR
+               6. RICH MULTI-YEAR DEMO CHAT GENERATOR (SHOWCASES ALL FEATURES)
             ---------------------------------------------------------- */
             function generateDemoChatText() {
                 const members = ['Kunal', 'Aarav', 'Priya', 'Rohan'];
-                const weights = [0.34, 0.27, 0.23, 0.16];
+                const weights = [0.35, 0.27, 0.22, 0.16];
                 const sampleMessages = [
-                    'Bhai aaj kya scene hai? 😂',
-                    'Chai pe chalte hain shaam ko ☕🔥',
+                    'Bhai aaj kya scene hai?? 😂',
+                    'चाय pe chalte hain shaam ko ☕🔥',
                     'Yaar assignment kisne complete kiya hai abhi tak 😭',
                     'Goa plan kab final ho raha hai?? 🏖️✈️',
                     'Haha bhai literally dead 🤣🤣',
                     '<Media omitted>',
+                    'This message was deleted',
                     'Bro voice note sun jaldi 💀',
                     'BGMI aao raat ko 11 baje 🎮🔥',
                     'Kal subah pakka gym jaunga (jhoot) 😂',
-                    'Bhai ye meme dekho 😭😭😭',
+                    'BHAI YE MEME DEKHO 😭😭😭',
+                    'ok',
+                    'hmm',
                     'Wait 5 min bas nikal raha hoon 🏃‍♂️',
                     'Location bhej jaldi 📍',
                     'Aaj ka match dekha kya?? Crazy finish 🔥🏏',
                     'Koi Netflix password bhej do yaar 🍿',
-                    'Good morning guys ☀️',
                     'Neend nahi aa rahi bhai 2 baje bhi 🌙💀',
                     'Coding chal rahi hai full night 💻⚡',
-                    'Party kab de raha hai birthday boy? 🎉🎂',
+                    'भाई party kab de raha hai birthday boy?? 🎉🎂',
                     'Sahi bola ekdum 💯',
-                    'Bhai call utha jaldi 📞'
+                    'GOA CANCEL MAT KARNA PLEASE 😂🔥'
                 ];
 
-                const lines = ['01/01/2026, 12:01 am - Messages and calls are end-to-end encrypted.'];
-                const startDate = new Date(2026, 0, 4);
+                const lines = [
+                    '15/11/2025, 09:12 pm - Messages and calls are end-to-end encrypted.',
+                    '15/11/2025, 09:14 pm - Kunal: Boys and girls! Welcome to the official College Squad group 🔥🎉',
+                    '15/11/2025, 09:15 pm - Priya: Letsss gooo! First rule: Goa plan actually execute hona chahiye 😂✈️'
+                ];
 
-                // Deterministic pseudo-random for rich, balanced demo recap
-                let seed = 42;
+                // Span late 2025 through Dec 2026 so Year Filter (2025 / 2026 / Last 30 Days) shines!
+                const startDate = new Date(2025, 10, 16);
+                let seed = 77;
                 const rand = () => {
                     seed = (seed * 1664525 + 1013904223) % 4294967296;
                     return seed / 4294967296;
                 };
 
-                for (let dayOffset = 0; dayOffset < 340; dayOffset++) {
-                    // Create a realistic 24-day streak in October + occasional quiet days
-                    const inBigStreak = dayOffset >= 260 && dayOffset <= 290;
-                    const isBusiestDay = dayOffset === 278; // Oct 9 Goa Plan Chaos!
-                    if (!inBigStreak && rand() < 0.28) continue;
+                for (let dayOffset = 0; dayOffset < 400; dayOffset++) {
+                    // Intentional 14-day Ghosting Silence Gap in June 2026 (exams!)
+                    if (dayOffset >= 205 && dayOffset <= 218) continue;
+
+                    // 26-day nonstop streak in Oct 2026 + busiest day
+                    const inBigStreak = dayOffset >= 315 && dayOffset <= 345;
+                    const isBusiestDay = dayOffset === 332;
+                    if (!inBigStreak && rand() < 0.25) continue;
 
                     const d = new Date(startDate.getTime() + dayOffset * 86400000);
                     const dd = String(d.getDate()).padStart(2, '0');
                     const mm = String(d.getMonth() + 1).padStart(2, '0');
                     const yyyy = d.getFullYear();
 
-                    const msgCount = isBusiestDay ? 68 : Math.floor(rand() * 8) + 2;
+                    // Inject iconic "Longest Rant" on day 260
+                    if (dayOffset === 260) {
+                        lines.push(`${dd}/${mm}/${yyyy}, 11:58 pm - Aarav: Suno sab dhyaan se yaar, har baar hum log 3 mahine pehle Goa ka Excel sheet banate hain, flight prices check karte hain, outfits decide kar lete hain, aur last week mein Rohan bolta hai mummy mana kar rahi hain aur Priya ka sudden exam aa jata hai. Is baar koi excuse nahi chalega warna main akele train pakad ke nikal jaunga aur sirf beach photos spam karunga group mein 😭🏖️🔥`);
+                    }
+
+                    // Inject a classic 6-message double-text burst by Kunal
+                    if (dayOffset === 290) {
+                        ['Bhai uth ja', 'Hello??', 'Kahan gaya', 'Call utha jaldi', 'Urgent hai yaar', 'Chai thandi ho rahi hai ☕😂'].forEach((t, bi) => {
+                            lines.push(`${dd}/${mm}/${yyyy}, 11:${10 + bi} pm - Kunal: ${t}`);
+                        });
+                    }
+
+                    const msgCount = isBusiestDay ? 64 : Math.floor(rand() * 7) + 2;
 
                     for (let m = 0; m < msgCount; m++) {
-                        // Peak late-night bias (9 PM - 1 AM)
                         let hour;
                         const hrRoll = rand();
-                        if (hrRoll < 0.45) hour = 21 + Math.floor(rand() * 3); // 21, 22, 23
-                        else if (hrRoll < 0.62) hour = Math.floor(rand() * 2); // 0, 1 AM
+                        if (hrRoll < 0.44) hour = 21 + Math.floor(rand() * 3);
+                        else if (hrRoll < 0.60) hour = Math.floor(rand() * 2);
                         else hour = 9 + Math.floor(rand() * 12);
 
                         const minute = Math.floor(rand() * 60);
@@ -588,7 +938,6 @@
                         const h12 = hour % 12 === 0 ? 12 : hour % 12;
                         const minStr = String(minute).padStart(2, '0');
 
-                        // Pick weighted member
                         let r = rand();
                         let sender = members[0];
                         let acc = 0;
@@ -597,7 +946,12 @@
                             if (r <= acc) { sender = members[i]; break; }
                         }
 
-                        const msg = sampleMessages[Math.floor(rand() * sampleMessages.length)];
+                        // Make Rohan slightly drier for hilarious Dry Texter award
+                        let msg = sampleMessages[Math.floor(rand() * sampleMessages.length)];
+                        if (sender === 'Rohan' && rand() < 0.35) {
+                            msg = ['ok', 'hmm', 'k', 'haa', 'nice'][Math.floor(rand() * 5)];
+                        }
+
                         lines.push(`${dd}/${mm}/${yyyy}, ${h12}:${minStr} ${ampm} - ${sender}: ${msg}`);
                     }
                 }
@@ -605,10 +959,9 @@
             }
 
             /* ---------------------------------------------------------
-               5. ROBUST WHATSAPP CHAT PARSER (ANDROID + iOS)
+               7. CHUNKED ASYNC WHATSAPP PARSER (NON-BLOCKING FOR HUGE CHATS)
             ---------------------------------------------------------- */
-            function parseWhatsAppChat(rawText) {
-                // Normalize line breaks & invisible Unicode direction/narrow-space chars
+            async function parseWhatsAppChatAsync(rawText, onProgress) {
                 const cleaned = rawText
                     .replace(/\r\n/g, '\n')
                     .replace(/\r/g, '\n')
@@ -616,69 +969,68 @@
                     .replace(/\u202f/g, ' ');
 
                 const lines = cleaned.split('\n');
+                const totalLines = lines.length;
 
-                // Regex 1: Android -> 12/05/2026, 9:42 pm - Sender: Message
                 const androidRe = /^(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?)\s*[-–]\s*([^:]+?):\s*(.*)$/i;
-                // Regex 2: iOS -> [12/05/26, 9:42:15 PM] Sender: Message
                 const iosRe = /^\[(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?m\.?)?)\]\s*([^:]+?):\s*(.*)$/i;
-                // System message detector (no colon after sender)
                 const sysRe = /^(\[?\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4},?\s+\d{1,2}:\d{2})/;
 
-                const messages = [];
+                // Detect MM/DD vs DD/MM
                 let detectMonthFirst = false;
-
-                // Quick scan to detect MM/DD vs DD/MM if any second part > 12
-                for (let i = 0; i < Math.min(lines.length, 400); i++) {
+                for (let i = 0; i < Math.min(totalLines, 500); i++) {
                     const m = lines[i].match(androidRe) || lines[i].match(iosRe);
                     if (m) {
                         const parts = m[1].split(/[\/\-\.]/).map(Number);
-                        if (parts[0] <= 12 && parts[1] > 12) {
-                            detectMonthFirst = true;
-                            break;
-                        }
-                        if (parts[0] > 12 && parts[1] <= 12) {
-                            detectMonthFirst = false;
-                            break;
-                        }
+                        if (parts[0] <= 12 && parts[1] > 12) { detectMonthFirst = true; break; }
+                        if (parts[0] > 12 && parts[1] <= 12) { detectMonthFirst = false; break; }
                     }
                 }
 
-                for (let i = 0; i < lines.length; i++) {
-                    const line = lines[i].trim();
-                    if (!line) continue;
+                const messages = [];
+                const CHUNK_SIZE = 4500;
 
-                    const match = line.match(androidRe) || line.match(iosRe);
-                    if (match) {
-                        const dateStr = match[1];
-                        const timeStr = match[2];
-                        const sender = match[3].trim();
-                        const text = match[4].trim();
+                for (let start = 0; start < totalLines; start += CHUNK_SIZE) {
+                    const end = Math.min(totalLines, start + CHUNK_SIZE);
+                    for (let i = start; i < end; i++) {
+                        const line = lines[i].trim();
+                        if (!line) continue;
 
-                        // Skip obvious WhatsApp system notifications
-                        const lowerText = text.toLowerCase();
-                        if (
-                            lowerText.includes('messages and calls are end-to-end encrypted') ||
-                            lowerText.includes('created group') ||
-                            lowerText.includes('changed the subject') ||
-                            lowerText.includes('changed this group')
-                        ) {
-                            continue;
+                        const match = line.match(androidRe) || line.match(iosRe);
+                        if (match) {
+                            const sender = match[3].trim();
+                            const text = match[4].trim();
+                            const lower = text.toLowerCase();
+
+                            if (
+                                lower.includes('messages and calls are end-to-end encrypted') ||
+                                lower.includes('created group') ||
+                                lower.includes('changed the subject') ||
+                                lower.includes('changed this group') ||
+                                lower.includes('added you') ||
+                                lower.includes('security code changed')
+                            ) {
+                                continue;
+                            }
+
+                            const parsedDate = parseDateTime(match[1], match[2], detectMonthFirst);
+                            if (!parsedDate) continue;
+
+                            messages.push({ date: parsedDate, sender, text });
+                        } else if (messages.length > 0 && !sysRe.test(line)) {
+                            messages[messages.length - 1].text += ' ' + line;
                         }
+                    }
 
-                        const parsedDate = parseDateTime(dateStr, timeStr, detectMonthFirst);
-                        if (!parsedDate) continue;
-
-                        messages.push({
-                            date: parsedDate,
-                            sender,
-                            text
-                        });
-                    } else if (messages.length > 0 && !sysRe.test(line)) {
-                        // Append multi-line continuation to previous message
-                        messages[messages.length - 1].text += ' ' + line;
+                    if (onProgress) {
+                        onProgress(Math.round((end / totalLines) * 100), end, totalLines);
+                    }
+                    // Yield to browser paint thread so huge chats never freeze
+                    if (end < totalLines) {
+                        await new Promise(r => setTimeout(r, 0));
                     }
                 }
 
+                messages.sort((a, b) => a.date.getTime() - b.date.getTime());
                 return messages;
             }
 
@@ -688,14 +1040,12 @@
 
                 let day, month, year;
                 if (p[0] > 1000) {
-                    // YYYY-MM-DD
                     year = p[0]; month = p[1]; day = p[2];
                 } else if (monthFirst) {
                     month = p[0]; day = p[1]; year = p[2];
                 } else {
                     day = p[0]; month = p[1]; year = p[2];
                 }
-
                 if (year < 100) year += 2000;
 
                 const tMatch = timeStr.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?m\.?)?/i);
@@ -714,19 +1064,32 @@
             }
 
             /* ---------------------------------------------------------
-               6. ANALYTICS ENGINE (YOUTUBE RECAP METRICS)
+               8. MASTERPIECE ANALYTICS ENGINE (UNICODE + VIRAL RADAR)
             ---------------------------------------------------------- */
             const STOP_WORDS = new Set([
                 'the','and','for','that','this','with','you','are','have','was','but','not','your','from','they','will','what','about','just','like','can','all','out','get','one','when','there','their','how','would','could','should','been','has','had','its','who','why','where','yes','nah','okay','ok','okk','hmm','hmmm','media','omitted','image','video','sticker','audio','deleted','message','null','http','https','www','com',
-                // Common Hindi/Hinglish filler words so iconic words shine
-                'hai','hain','tha','thi','the','aur','kya','nahi','nhi','mein','mai','main','kar','ke','ka','ki','ko','se','pe','par','toh','bhi','ek','ho','hoga','raha','rahi','rahe','hum','tum','aap','woh','yeh','ye','ab','abhi','kal','aaj','kuch','bahut','bas','hi','hu','hoon','hun','k','h','n','u','r','m','to','in','is','it','of','on','me','my','so','do','no','be','at','we','he','she','if','or','as','by','an','up','go'
+                // Hinglish & Hindi common stop words
+                'hai','hain','tha','thi','the','aur','kya','nahi','nhi','mein','mai','main','kar','ke','ka','ki','ko','se','pe','par','toh','bhi','ek','ho','hoga','raha','rahi','rahe','hum','tum','aap','woh','yeh','ye','ab','abhi','kal','aaj','kuch','bahut','bas','hi','hu','hoon','hun','k','h','n','u','r','m','to','in','is','it','of','on','me','my','so','do','no','be','at','we','he','she','if','or','as','by','an','up','go',
+                'है','हैं','था','थी','थे','और','क्या','नहीं','में','मैं','कर','के','का','की','को','से','पर','तो','भी','एक','हो','रहा','रही','रहे','हम','तुम','आप','वह','यह','अब','अभी','कल','आज','कुछ','बहुत','बस','ही','हूँ'
             ]);
+
+            const DRY_WORDS = new Set(['ok','okk','okay','k','kk','hmm','hmmm','hm','haa','ha','haan','hn','yup','yes','no','nah','nice','accha','acha','thik','theek','cool','lol','haha','oh','ohh','achha','sahi']);
+
+            function extractUnicodeWords(str) {
+                const stripped = str.replace(/https?:\/\/\S+/gi, ' ');
+                try {
+                    return stripped.match(/[\p{L}\p{M}\p{N}']+/gu) || [];
+                } catch (_) {
+                    return stripped.replace(/[^a-zA-Z0-9\s']/g, ' ').split(/\s+/).filter(Boolean);
+                }
+            }
 
             function computeAnalytics(messages, chatTitle) {
                 const totalMessages = messages.length;
                 let totalWords = 0;
                 let totalMedia = 0;
                 let totalLinks = 0;
+                let totalDeleted = 0;
 
                 const memberMap = {};
                 const hourCounts = new Array(24).fill(0);
@@ -735,7 +1098,17 @@
                 const emojiCounts = {};
                 const wordCounts = {};
 
-                // Unicode emoji matcher
+                // Longest Ghosting Gap & Longest Rant & First Message
+                let longestGapMs = 0;
+                let longestGapStart = null;
+                let longestGapEnd = null;
+                let longestRant = { sender: '', text: '', words: 0, date: null };
+                const firstMessage = messages[0];
+
+                // Double-text burst tracking
+                let curBurstSender = null;
+                let curBurstCount = 0;
+
                 let emojiRegex;
                 try {
                     emojiRegex = /\p{Extended_Pictographic}/gu;
@@ -753,17 +1126,36 @@
                             count: 0,
                             words: 0,
                             media: 0,
+                            deleted: 0,
                             emojis: 0,
                             nightMsgs: 0,
                             starters: 0,
+                            dryCount: 0,
+                            laughs: 0,
+                            questions: 0,
+                            capsYells: 0,
+                            maxBurst: 1,
+                            hourCounts: new Array(24).fill(0),
+                            emojiMap: {},
+                            wordMap: {},
                             replyTimes: []
                         };
                     }
                     const mem = memberMap[sender];
                     mem.count++;
 
+                    // Double-text consecutive burst tracker
+                    if (sender === curBurstSender) {
+                        curBurstCount++;
+                        if (curBurstCount > mem.maxBurst) mem.maxBurst = curBurstCount;
+                    } else {
+                        curBurstSender = sender;
+                        curBurstCount = 1;
+                    }
+
                     const hr = m.date.getHours();
                     hourCounts[hr]++;
+                    mem.hourCounts[hr]++;
                     if (hr >= 22 || hr <= 4) mem.nightMsgs++;
 
                     // Day & Month keys
@@ -776,9 +1168,15 @@
                     dayMap[dayKey] = (dayMap[dayKey] || 0) + 1;
                     monthMap[monthKey] = (monthMap[monthKey] || 0) + 1;
 
-                    // Conversation starter (> 4 hours gap) & Reply speed
+                    // Ghosting Gap, Conversation Starters & Reply Speed
                     if (prevMsg) {
-                        const diffMin = (m.date.getTime() - prevMsg.date.getTime()) / 60000;
+                        const diffMs = m.date.getTime() - prevMsg.date.getTime();
+                        if (diffMs > longestGapMs) {
+                            longestGapMs = diffMs;
+                            longestGapStart = prevMsg.date;
+                            longestGapEnd = m.date;
+                        }
+                        const diffMin = diffMs / 60000;
                         if (diffMin >= 240) {
                             mem.starters++;
                         } else if (diffMin >= 0 && diffMin <= 60 && prevMsg.sender !== sender) {
@@ -789,59 +1187,139 @@
                     }
                     prevMsg = m;
 
-                    // Media & links detection
                     const lower = m.text.toLowerCase();
+
+                    // Deleted Message Detection
+                    if (
+                        lower.includes('this message was deleted') ||
+                        lower.includes('you deleted this message') ||
+                        lower.includes('message was deleted')
+                    ) {
+                        totalDeleted++;
+                        mem.deleted++;
+                        return;
+                    }
+
+                    // Media Detection
                     if (
                         lower.includes('<media omitted>') ||
                         lower.includes('image omitted') ||
                         lower.includes('video omitted') ||
                         lower.includes('sticker omitted') ||
                         lower.includes('audio omitted') ||
+                        lower.includes('gif omitted') ||
                         lower.includes('(file attached)')
                     ) {
                         totalMedia++;
                         mem.media++;
-                    } else {
-                        if (/https?:\/\/\S+/i.test(m.text)) totalLinks++;
+                        return;
+                    }
 
-                        // Emojis
-                        const foundEmojis = m.text.match(emojiRegex);
-                        if (foundEmojis) {
-                            mem.emojis += foundEmojis.length;
-                            foundEmojis.forEach((em) => {
-                                emojiCounts[em] = (emojiCounts[em] || 0) + 1;
-                            });
-                        }
+                    // Links
+                    if (/https?:\/\/\S+/i.test(m.text)) totalLinks++;
 
-                        // Words
-                        const cleanWords = lower
-                            .replace(/https?:\/\/\S+/g, '')
-                            .replace(/[^a-z0-9\s']/g, ' ')
-                            .split(/\s+/)
-                            .filter(Boolean);
+                    // Questions & Laughter & ALL CAPS Yeller
+                    if (m.text.includes('?')) mem.questions++;
+                    if (/(haha|hehe|lmao|rofl|lmfao|😂|🤣)/i.test(m.text)) mem.laughs++;
+                    const lettersOnly = m.text.replace(/[^a-zA-Z]/g, '');
+                    if (lettersOnly.length >= 6 && lettersOnly === lettersOnly.toUpperCase()) {
+                        mem.capsYells++;
+                    }
 
-                        totalWords += cleanWords.length;
-                        mem.words += cleanWords.length;
-
-                        cleanWords.forEach((w) => {
-                            if (w.length >= 3 && !STOP_WORDS.has(w) && !/^\d+$/.test(w)) {
-                                wordCounts[w] = (wordCounts[w] || 0) + 1;
-                            }
+                    // Emojis
+                    const foundEmojis = m.text.match(emojiRegex);
+                    if (foundEmojis) {
+                        mem.emojis += foundEmojis.length;
+                        foundEmojis.forEach((em) => {
+                            emojiCounts[em] = (emojiCounts[em] || 0) + 1;
+                            mem.emojiMap[em] = (mem.emojiMap[em] || 0) + 1;
                         });
                     }
+
+                    // Unicode-Aware Words (English + Hindi + Hinglish)
+                    const words = extractUnicodeWords(m.text);
+                    totalWords += words.length;
+                    mem.words += words.length;
+
+                    // Dry Texter Detection (1-word filler reply)
+                    if (words.length === 1 && DRY_WORDS.has(words[0].toLowerCase())) {
+                        mem.dryCount++;
+                    }
+
+                    // Longest Rant Tracker
+                    if (words.length > longestRant.words) {
+                        longestRant = {
+                            sender,
+                            text: m.text,
+                            words: words.length,
+                            date: m.date
+                        };
+                    }
+
+                    words.forEach((rawW) => {
+                        const w = rawW.toLowerCase();
+                        if (w.length >= 3 && !STOP_WORDS.has(w) && !/^\d+$/.test(w)) {
+                            wordCounts[w] = (wordCounts[w] || 0) + 1;
+                            mem.wordMap[w] = (mem.wordMap[w] || 0) + 1;
+                        }
+                    });
                 });
 
-                // Sort Members
+                // Build enriched sorted member objects with Roast Persona
                 const members = Object.values(memberMap)
                     .sort((a, b) => b.count - a.count)
-                    .map((m) => ({
-                        ...m,
-                        pct: Math.round((m.count / totalMessages) * 100),
-                        avgWords: m.count > 0 ? (m.words / m.count).toFixed(1) : '0.0',
-                        avgReplyMin: m.replyTimes.length > 0
+                    .map((m, idx) => {
+                        const pct = Math.round((m.count / totalMessages) * 100);
+                        const avgWords = m.count > 0 ? (m.words / m.count).toFixed(1) : '0.0';
+                        const dryPct = m.count > 0 ? Math.round((m.dryCount / m.count) * 100) : 0;
+                        const nightPctM = m.count > 0 ? Math.round((m.nightMsgs / m.count) * 100) : 0;
+                        const avgReplyMin = m.replyTimes.length > 0
                             ? (m.replyTimes.reduce((s, v) => s + v, 0) / m.replyTimes.length).toFixed(1)
-                            : null
-                    }));
+                            : null;
+
+                        let peakH = 0, peakC = -1;
+                        m.hourCounts.forEach((c, h) => { if (c > peakC) { peakC = c; peakH = h; } });
+
+                        const topMemberEmojis = Object.entries(m.emojiMap).sort((a, b) => b[1] - a[1]).slice(0, 3);
+                        const topMemberWords = Object.entries(m.wordMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+                        // Dynamic Hinglish/English Roast Persona Title
+                        let roastTitle = 'Certified Yap Legend 🎤';
+                        let roastLine = 'Never runs out of things to say.';
+                        if (dryPct >= 14) {
+                            roastTitle = 'CEO of Dry Replies 🏜️';
+                            roastLine = `${dryPct}% of replies are literally "ok", "hmm", or "k".`;
+                        } else if (m.deleted >= 4 && m.deleted / m.count > 0.03) {
+                            roastTitle = 'Delete & Regret Specialist 🗑️';
+                            roastLine = `Deleted ${m.deleted} messages. What are you hiding?!`;
+                        } else if (m.maxBurst >= 6) {
+                            roastTitle = 'Machine-Gun Double Texter 🔫';
+                            roastLine = `Fired ${m.maxBurst} messages in a row without waiting for a reply!`;
+                        } else if (nightPctM >= 40) {
+                            roastTitle = '3 AM Overthinker 🦉';
+                            roastLine = `${nightPctM}% of texts happen when normal people are asleep.`;
+                        } else if (m.media / Math.max(1, m.count) > 0.16) {
+                            roastTitle = 'Full-Time Meme Dealer 📸';
+                            roastLine = 'Communicates mostly in memes, reels, and stickers.';
+                        } else if (idx === 0) {
+                            roastTitle = 'Main Character Energy 👑';
+                            roastLine = `Single-handedly carried ${pct}% of the entire chat!`;
+                        }
+
+                        return {
+                            ...m,
+                            pct,
+                            avgWords,
+                            dryPct,
+                            nightPctM,
+                            avgReplyMin,
+                            peakHourLabel: formatHour12(peakH),
+                            topMemberEmojis,
+                            topMemberWords,
+                            roastTitle,
+                            roastLine
+                        };
+                    });
 
                 // Active Days & Longest Streak
                 const sortedDays = Object.keys(dayMap).sort();
@@ -868,92 +1346,85 @@
                     if (v > busiestDayCount) { busiestDayCount = v; busiestDayKey = k; }
                 });
 
-                // Peak Hour
-                let peakHour = 0;
-                let peakHourCount = 0;
+                // Peak Hour & Night Owl %
+                let peakHour = 0, peakHourCount = 0;
                 hourCounts.forEach((c, h) => {
                     if (c > peakHourCount) { peakHourCount = c; peakHour = h; }
                 });
-
-                // Night Owl %
                 const nightTotal = hourCounts[22] + hourCounts[23] + hourCounts[0] + hourCounts[1] + hourCounts[2] + hourCounts[3] + hourCounts[4];
                 const nightPct = Math.round((nightTotal / totalMessages) * 100);
 
-                // Top Emojis & Top Words
-                const topEmojis = Object.entries(emojiCounts)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 6);
+                // Top Emojis, Words, Months
+                const topEmojis = Object.entries(emojiCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                const topWords = Object.entries(wordCounts).sort((a, b) => b[1] - a[1]).slice(0, 15);
+                const months = Object.entries(monthMap).sort((a, b) => a[0].localeCompare(b[0])).slice(-12);
 
-                const topWords = Object.entries(wordCounts)
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 14);
+                // Viral Champions
+                const ghostGapDays = Math.round(longestGapMs / 86400000);
+                const ghostGapHours = Math.round(longestGapMs / 3600000);
+                const ghostGapLabel = ghostGapDays >= 2
+                    ? `${ghostGapDays} Days`
+                    : `${Math.max(1, ghostGapHours)} Hours`;
+                const ghostGapMonth = longestGapStart
+                    ? longestGapStart.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+                    : '';
 
-                // Monthly sorted list (up to last 12 months)
-                const months = Object.entries(monthMap)
-                    .sort((a, b) => a[0].localeCompare(b[0]))
-                    .slice(-12);
+                const deletedKing = [...members].sort((a, b) => b.deleted - a.deleted)[0];
+                const dryKing = [...members].filter(m => m.count >= 5).sort((a, b) => b.dryPct - a.dryPct)[0] || members[0];
+                const burstKing = [...members].sort((a, b) => b.maxBurst - a.maxBurst)[0];
+                const laughKing = [...members].sort((a, b) => b.laughs - a.laughs)[0];
+                const questionKing = [...members].sort((a, b) => b.questions - a.questions)[0];
+                const capsKing = [...members].sort((a, b) => b.capsYells - a.capsYells)[0];
 
                 // Chat Vibe Personality
                 let vibeTitle = 'Non-Stop Yappers';
                 let vibeEmoji = '🔥';
                 let vibeDesc = 'Your thumbs literally never took a day off.';
-
                 if (nightPct >= 35) {
                     vibeTitle = '3 AM Overthinkers';
                     vibeEmoji = '🦉';
                     vibeDesc = `${nightPct}% of your messages happened late at night!`;
-                } else if (totalMedia / totalMessages > 0.2) {
+                } else if (totalMedia / totalMessages > 0.18) {
                     vibeTitle = 'Certified Meme Dealers';
                     vibeEmoji = '📸';
-                    vibeDesc = 'Half your conversation is pure memes, reels & photos.';
+                    vibeDesc = 'Pure memes, reels, stickers & chaos.';
                 } else if (longestStreak >= 15) {
                     vibeTitle = 'Unbreakable Bond';
                     vibeEmoji = '⚡';
-                    vibeDesc = `A massive ${longestStreak}-day nonstop chatting streak!`;
-                } else if (totalMessages < 100) {
-                    vibeTitle = 'Short & Sweet';
-                    vibeEmoji = '✨';
-                    vibeDesc = 'Quality over quantity — crisp and to the point.';
+                    vibeDesc = `An unreal ${longestStreak}-day nonstop chatting streak!`;
                 }
 
                 // Fun Squad Awards
                 const awards = [];
                 if (members.length > 0) {
                     awards.push({ icon: '👑', title: 'The Chatterbox', winner: members[0].name, stat: `${members[0].count.toLocaleString()} msgs (${members[0].pct}%)` });
-
+                    if (deletedKing && deletedKing.deleted > 0) {
+                        awards.push({ icon: '🗑️', title: 'Secret Keeper', winner: deletedKing.name, stat: `${deletedKing.deleted} deleted msgs` });
+                    }
+                    if (burstKing && burstKing.maxBurst >= 3) {
+                        awards.push({ icon: '🔫', title: 'Double-Text King', winner: burstKing.name, stat: `${burstKing.maxBurst} msgs in a row` });
+                    }
+                    if (dryKing && dryKing.dryCount > 0) {
+                        awards.push({ icon: '🏜️', title: 'Dry Texter', winner: dryKing.name, stat: `${dryKing.dryPct}% one-word replies` });
+                    }
                     const nightKing = [...members].sort((a, b) => b.nightMsgs - a.nightMsgs)[0];
                     if (nightKing.nightMsgs > 0) {
                         awards.push({ icon: '🦉', title: 'Night Owl', winner: nightKing.name, stat: `${nightKing.nightMsgs} late-night msgs` });
                     }
-
-                    const starterKing = [...members].sort((a, b) => b.starters - a.starters)[0];
-                    awards.push({ icon: '🚀', title: 'Convo Starter', winner: starterKing.name, stat: `Started ${starterKing.starters} chats` });
-
-                    const emojiKing = [...members].sort((a, b) => b.emojis - a.emojis)[0];
-                    if (emojiKing.emojis > 0) {
-                        awards.push({ icon: '😍', title: 'Emoji Royalty', winner: emojiKing.name, stat: `${emojiKing.emojis} emojis dropped` });
+                    if (laughKing && laughKing.laughs > 0) {
+                        awards.push({ icon: '😂', title: 'Laugh Track', winner: laughKing.name, stat: `Laughed ${laughKing.laughs} times` });
                     }
-
-                    const mediaKing = [...members].sort((a, b) => b.media - a.media)[0];
-                    if (mediaKing.media > 0) {
-                        awards.push({ icon: '📸', title: 'Media Spammer', winner: mediaKing.name, stat: `${mediaKing.media} media shared` });
-                    }
-
                     const speedsters = members.filter(m => m.avgReplyMin !== null).sort((a, b) => parseFloat(a.avgReplyMin) - parseFloat(b.avgReplyMin));
                     if (speedsters.length > 0) {
-                        awards.push({ icon: '⚡', title: 'Fastest Replier', winner: speedsters[0].name, stat: `~${speedsters[0].avgReplyMin} min avg reply` });
+                        awards.push({ icon: '⚡', title: 'Fastest Replier', winner: speedsters[0].name, stat: `~${speedsters[0].avgReplyMin} min avg` });
                     }
                 }
 
-                // Date Range Label
                 const firstDate = messages[0].date;
                 const lastDate = messages[messages.length - 1].date;
                 const fmtOpts = { month: 'short', day: 'numeric', year: 'numeric' };
                 const dateRange = `${firstDate.toLocaleDateString('en-IN', fmtOpts)} – ${lastDate.toLocaleDateString('en-IN', fmtOpts)}`;
-                const recapYear = lastDate.getFullYear();
-
-                // Fun book comparison (~250 words per page)
-                const bookPages = Math.max(1, Math.round(totalWords / 250));
+                const recapYear = activeFilter !== 'all' && activeFilter !== '30d' ? activeFilter : lastDate.getFullYear();
 
                 return {
                     chatTitle: chatTitle || (members.length === 2 ? `${members[0].name} & ${members[1].name}` : `${members[0]?.name || 'Squad'}'s Chat`),
@@ -961,12 +1432,15 @@
                     dateRange,
                     totalMessages,
                     totalWords,
-                    bookPages,
+                    bookPages: Math.max(1, Math.round(totalWords / 250)),
                     totalMedia,
                     totalLinks,
+                    totalDeleted,
                     activeDays,
                     avgPerDay: activeDays > 0 ? Math.round(totalMessages / activeDays) : 0,
                     longestStreak,
+                    dayMap,
+                    sortedDays,
                     busiestDayKey,
                     busiestDayFormatted: busiestDayKey ? new Date(busiestDayKey + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A',
                     busiestDayCount,
@@ -981,7 +1455,17 @@
                     vibeTitle,
                     vibeEmoji,
                     vibeDesc,
-                    awards
+                    awards,
+                    firstMessage,
+                    longestRant,
+                    ghostGapLabel,
+                    ghostGapMonth,
+                    deletedKing,
+                    dryKing,
+                    burstKing,
+                    laughKing,
+                    questionKing,
+                    capsKing
                 };
             }
 
@@ -993,8 +1477,7 @@
 
             function formatMonthShort(ym) {
                 const [y, m] = ym.split('-').map(Number);
-                const d = new Date(y, m - 1, 1);
-                return d.toLocaleDateString('en-IN', { month: 'short' });
+                return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'short' });
             }
 
             function escapeHtml(str) {
@@ -1006,15 +1489,71 @@
             }
 
             /* ---------------------------------------------------------
-               7. YOUTUBE-STYLE 8-SLIDE STORY RENDERER
+               9. YEAR / DATE-RANGE FILTER ENGINE
+            ---------------------------------------------------------- */
+            function buildDateFilterPills() {
+                const yearsSet = new Set(rawParsedMessages.map(m => m.date.getFullYear()));
+                const years = Array.from(yearsSet).sort((a, b) => b - a);
+
+                const options = [{ key: 'all', label: 'All Time' }];
+                years.forEach(y => options.push({ key: String(y), label: `${y} Wrapped` }));
+                options.push({ key: '30d', label: 'Last 30 Days' });
+
+                const container = document.getElementById('dateFilterPills');
+                container.innerHTML = options.map((opt) => {
+                    const active = activeFilter === opt.key;
+                    return `
+                        <button type="button" data-filter-key="${opt.key}" class="filter-pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${active ? 'bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20' : 'bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300'}">
+                            ${opt.label}
+                        </button>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.filter-pill-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => applyDateFilter(btn.dataset.filterKey));
+                });
+            }
+
+            function applyDateFilter(filterKey) {
+                if (!rawParsedMessages.length) return;
+                let filtered = rawParsedMessages;
+
+                if (filterKey === '30d') {
+                    const latestTs = rawParsedMessages[rawParsedMessages.length - 1].date.getTime();
+                    const cutoff = latestTs - 30 * 86400000;
+                    filtered = rawParsedMessages.filter(m => m.date.getTime() >= cutoff);
+                } else if (filterKey !== 'all') {
+                    const targetYr = parseInt(filterKey, 10);
+                    filtered = rawParsedMessages.filter(m => m.date.getFullYear() === targetYr);
+                }
+
+                if (filtered.length < 2) {
+                    showToast('Not enough messages in that timeframe!');
+                    return;
+                }
+
+                activeFilter = filterKey;
+                quizState = { answered: false, guessedName: null, correct: false };
+                currentStats = computeAnalytics(filtered, rawChatTitle);
+                buildDateFilterPills();
+                renderDashboard(currentStats);
+                renderStorySlide(0);
+                renderPosterCanvas(activePosterTheme);
+                showToast(`Showing ${filtered.length.toLocaleString()} messages (${filterKey === 'all' ? 'All Time' : filterKey === '30d' ? 'Last 30 Days' : filterKey})`);
+            }
+
+            /* ---------------------------------------------------------
+               10. 10-SLIDE CINEMATIC STORY PLAYER + REAL-TIME PROGRESS BAR
             ---------------------------------------------------------- */
             const SLIDE_GRADIENTS = [
                 'bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-950',
+                'bg-gradient-to-br from-sky-600 via-indigo-700 to-slate-950',
                 'bg-gradient-to-br from-indigo-600 via-violet-700 to-slate-950',
                 'bg-gradient-to-br from-amber-500 via-orange-600 to-rose-900',
                 'bg-gradient-to-br from-fuchsia-600 via-purple-800 to-slate-950',
                 'bg-gradient-to-br from-cyan-600 via-blue-700 to-slate-950',
                 'bg-gradient-to-br from-rose-500 via-pink-600 to-purple-950',
+                'bg-gradient-to-br from-red-600 via-rose-800 to-slate-950',
                 'bg-gradient-to-br from-emerald-500 via-cyan-700 to-indigo-950',
                 'bg-gradient-to-br from-slate-900 via-emerald-950 to-fuchsia-950'
             ];
@@ -1022,16 +1561,23 @@
             function renderStorySlide(idx) {
                 if (!currentStats) return;
                 currentSlideIdx = Math.max(0, Math.min(TOTAL_SLIDES - 1, idx));
+                slideElapsedMs = 0;
                 const s = currentStats;
 
                 // Update stage gradient
-                storyStage.className = `relative w-full max-w-md min-h-[600px] sm:min-h-[640px] rounded-[32px] overflow-hidden border border-white/20 shadow-2xl flex flex-col justify-between p-6 sm:p-7 select-none transition-all duration-500 ${SLIDE_GRADIENTS[currentSlideIdx]}`;
+                storyStage.className = `relative w-full max-w-md min-h-[620px] sm:min-h-[660px] rounded-[32px] overflow-hidden border border-white/20 shadow-2xl flex flex-col justify-between p-5 sm:p-7 select-none transition-all duration-500 touch-pan-y ${SLIDE_GRADIENTS[currentSlideIdx]}`;
 
-                // Update progress bars
+                // Build 10 progress segments (active segment animated smoothly by rAF)
                 storyProgressBars.innerHTML = Array.from({ length: TOTAL_SLIDES }, (_, i) => {
-                    const fill = i < currentSlideIdx ? 'w-full bg-white' : i === currentSlideIdx ? 'w-full bg-emerald-300' : 'w-0 bg-white';
-                    return `<div class="h-1 rounded-full bg-white/25 overflow-hidden"><div class="h-full ${fill} transition-all duration-300"></div></div>`;
+                    const width = i < currentSlideIdx ? '100%' : '0%';
+                    const bg = i === currentSlideIdx ? 'bg-emerald-300' : 'bg-white';
+                    return `<div class="h-1 rounded-full bg-white/25 overflow-hidden"><div data-prog-idx="${i}" class="h-full ${bg}" style="width:${width}"></div></div>`;
                 }).join('');
+
+                // Mini avatar in story header
+                storyMiniAvatar.innerHTML = customAvatarUrl
+                    ? `<img src="${customAvatarUrl}" alt="Avatar" class="w-full h-full object-cover">`
+                    : s.vibeEmoji;
 
                 storyChatTitle.textContent = s.chatTitle;
                 storySlideCounter.textContent = `${currentSlideIdx + 1} / ${TOTAL_SLIDES}`;
@@ -1043,19 +1589,19 @@
 
                 if (currentSlideIdx === 0) {
                     // SLIDE 1: INTRO SPLASH
+                    const avatarBlock = customAvatarUrl
+                        ? `<img src="${customAvatarUrl}" alt="Chat Photo" class="w-24 h-24 mx-auto rounded-3xl object-cover border-2 border-white/40 shadow-2xl animate-floatSlow">`
+                        : `<div class="w-22 h-22 w-24 h-24 mx-auto rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-5xl animate-floatSlow shadow-xl">${s.vibeEmoji}</div>`;
+
                     html = `
                         <div class="animate-slidePop text-center space-y-5">
-                            <div class="w-20 h-20 mx-auto rounded-3xl bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center text-4xl animate-floatSlow shadow-xl">
-                                ${s.vibeEmoji}
-                            </div>
+                            ${avatarBlock}
                             <span class="inline-block px-4 py-1.5 rounded-full bg-black/30 border border-white/20 text-xs font-extrabold uppercase tracking-widest text-emerald-200">
                                 ${s.recapYear} WhatsApp Recap
                             </span>
-                            <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-                                ${escapeHtml(s.chatTitle)}
-                            </h2>
+                            <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">${escapeHtml(s.chatTitle)}</h2>
                             <p class="text-white/80 text-sm sm:text-base max-w-xs mx-auto leading-relaxed">
-                                Ready to relive every late-night laugh, spam war, and unforgettable moment?
+                                Ready to uncover every late-night laugh, secret deletion, and iconic moment?
                             </p>
                             <div class="inline-block px-4 py-2 rounded-2xl bg-black/25 text-xs font-semibold text-white/90">
                                 📅 ${s.dateRange}
@@ -1063,21 +1609,44 @@
                         </div>
                     `;
                 } else if (currentSlideIdx === 1) {
-                    // SLIDE 2: BIG NUMBERS
+                    // SLIDE 2: WHERE IT ALL BEGAN
+                    const fm = s.firstMessage;
+                    const fmDate = fm.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+                    const fmTime = fm.date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
                     html = `
                         <div class="animate-slidePop space-y-5">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-200">You Really Kept Talking</span>
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-sky-200">Where It All Began</span>
+                            <h2 class="text-3xl font-black text-white leading-tight">The very first spark ✨</h2>
+                            <div class="p-5 rounded-3xl bg-black/35 border border-white/20 space-y-2.5">
+                                <div class="flex items-center justify-between text-xs text-sky-200 font-bold">
+                                    <span>${escapeHtml(fm.sender)}</span>
+                                    <span>${fmDate} · ${fmTime}</span>
+                                </div>
+                                <p class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+                                    "${escapeHtml(fm.text.slice(0, 170))}${fm.text.length > 170 ? '...' : ''}"
+                                </p>
+                            </div>
+                            <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
+                                From that single message, you went on to chat across <strong class="text-emerald-300">${s.activeDays} active days</strong>!
+                            </p>
+                        </div>
+                    `;
+                } else if (currentSlideIdx === 2) {
+                    // SLIDE 3: BIG NUMBERS (WITH ROLLING ODOMETERS)
+                    html = `
+                        <div class="animate-slidePop space-y-5">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-200">You Literally Never Stopped</span>
                             <div>
-                                <div class="text-5xl sm:text-6xl font-black text-white tracking-tight">${s.totalMessages.toLocaleString()}</div>
+                                <div class="text-5xl sm:text-6xl font-black text-white tracking-tight" data-count-to="${s.totalMessages}">0</div>
                                 <p class="text-sm text-white/80 font-semibold mt-1">Total messages exchanged</p>
                             </div>
-                            <div class="grid grid-cols-2 gap-3 pt-2">
+                            <div class="grid grid-cols-2 gap-3 pt-1">
                                 <div class="p-4 rounded-2xl bg-black/25 border border-white/15">
-                                    <div class="text-2xl font-black text-emerald-300">${s.totalWords.toLocaleString()}</div>
+                                    <div class="text-2xl font-black text-emerald-300" data-count-to="${s.totalWords}">0</div>
                                     <div class="text-xs text-white/75 mt-0.5">Words typed</div>
                                 </div>
                                 <div class="p-4 rounded-2xl bg-black/25 border border-white/15">
-                                    <div class="text-2xl font-black text-amber-300">${s.longestStreak} Days</div>
+                                    <div class="text-2xl font-black text-amber-300" data-count-to="${s.longestStreak}" data-suffix=" Days">0</div>
                                     <div class="text-xs text-white/75 mt-0.5">Longest streak 🔥</div>
                                 </div>
                             </div>
@@ -1086,43 +1655,72 @@
                             </div>
                         </div>
                     `;
-                } else if (currentSlideIdx === 2) {
-                    // SLIDE 3: CHAT LEADERBOARD
+                } else if (currentSlideIdx === 3) {
+                    // SLIDE 4: INTERACTIVE "GUESS WHO CARRIED THE CHAT?" QUIZ -> LEADERBOARD REVEAL
                     const topMembers = s.members.slice(0, 4);
                     const medals = ['👑', '🥈', '🥉', '⭐'];
-                    html = `
-                        <div class="animate-slidePop space-y-4">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-amber-200">Who Carried The Chat?</span>
-                            <h2 class="text-3xl font-black text-white leading-tight">
-                                ${escapeHtml(topMembers[0]?.name || 'You')} <span class="text-amber-200">ran the show!</span>
-                            </h2>
-                            <div class="space-y-3 pt-2">
-                                ${topMembers.map((m, i) => `
-                                    <div class="p-3.5 rounded-2xl bg-black/30 border border-white/15">
-                                        <div class="flex items-center justify-between text-sm font-bold text-white mb-1.5">
-                                            <span class="truncate pr-2">${medals[i]} ${escapeHtml(m.name)}</span>
-                                            <span class="shrink-0 text-amber-200">${m.count.toLocaleString()} (${m.pct}%)</span>
-                                        </div>
-                                        <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
-                                            <div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300" style="width: ${Math.max(6, m.pct)}%"></div>
-                                        </div>
-                                    </div>
-                                `).join('')}
+
+                    if (!quizState.answered && topMembers.length >= 2) {
+                        html = `
+                            <div class="animate-slidePop space-y-5 text-center">
+                                <span class="inline-block px-3.5 py-1 rounded-full bg-black/30 border border-amber-300/40 text-xs font-extrabold uppercase tracking-widest text-amber-200">
+                                    🎮 Quick Trivia
+                                </span>
+                                <h2 class="text-3xl font-black text-white leading-tight">
+                                    Guess who carried the chat?
+                                </h2>
+                                <p class="text-xs sm:text-sm text-white/80">Tap a name to lock in your prediction!</p>
+                                <div class="grid grid-cols-1 gap-2.5 pt-2">
+                                    ${topMembers.map((m) => `
+                                        <button type="button" data-guess-name="${escapeHtml(m.name)}" class="quiz-guess-btn w-full py-3.5 px-5 rounded-2xl bg-black/35 hover:bg-white hover:text-slate-950 border border-white/25 text-white font-extrabold text-sm sm:text-base transition-all cursor-pointer shadow-md">
+                                            ${escapeHtml(m.name)}
+                                        </button>
+                                    `).join('')}
+                                </div>
                             </div>
-                        </div>
-                    `;
-                } else if (currentSlideIdx === 3) {
-                    // SLIDE 4: PEAK HOUR & NIGHT OWL RHYTHM
+                        `;
+                    } else {
+                        const verdictBanner = quizState.guessedName
+                            ? (quizState.correct
+                                ? `<div class="px-3.5 py-2 rounded-2xl bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 text-xs font-extrabold">🎯 Spot on! You nailed it!</div>`
+                                : `<div class="px-3.5 py-2 rounded-2xl bg-black/35 border border-amber-300/40 text-amber-200 text-xs font-extrabold">😅 Plot twist! You guessed ${escapeHtml(quizState.guessedName)}, but ${escapeHtml(topMembers[0]?.name)} took the crown!</div>`)
+                            : '';
+
+                        html = `
+                            <div class="animate-slidePop space-y-3.5">
+                                <span class="text-xs font-extrabold uppercase tracking-widest text-amber-200">Who Carried The Chat?</span>
+                                <h2 class="text-3xl font-black text-white leading-tight">
+                                    ${escapeHtml(topMembers[0]?.name || 'You')} <span class="text-amber-200">ran the show!</span>
+                                </h2>
+                                ${verdictBanner}
+                                <div class="space-y-2.5 pt-1">
+                                    ${topMembers.map((m, i) => `
+                                        <div class="p-3 rounded-2xl bg-black/30 border border-white/15">
+                                            <div class="flex items-center justify-between text-sm font-bold text-white mb-1.5">
+                                                <span class="truncate pr-2">${medals[i]} ${escapeHtml(m.name)}</span>
+                                                <span class="shrink-0 text-amber-200">${m.count.toLocaleString()} (${m.pct}%)</span>
+                                            </div>
+                                            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+                                                <div class="h-full rounded-full bg-gradient-to-r from-amber-300 to-emerald-300" style="width: ${Math.max(6, m.pct)}%"></div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                } else if (currentSlideIdx === 4) {
+                    // SLIDE 5: 24-HOUR CLOCK & NIGHT OWL
                     const maxHr = Math.max(...s.hourCounts, 1);
                     html = `
                         <div class="animate-slidePop space-y-5">
                             <span class="text-xs font-extrabold uppercase tracking-widest text-fuchsia-200">Your Chat Clock</span>
                             <div>
                                 <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">
-                                    Peak energy hits at <span class="text-amber-300">${s.peakHourLabel}</span>
+                                    Peak chaos hits at <span class="text-amber-300">${s.peakHourLabel}</span>
                                 </h2>
                                 <p class="text-sm text-white/80 mt-2">
-                                    ${s.nightPct >= 30 ? `Certified Night Owls — ${s.nightPct}% of your messages were sent after 10 PM 🦉` : `Balanced texters — active right through the day ☀️`}
+                                    ${s.nightPct >= 30 ? `Certified Night Owls — ${s.nightPct}% of messages happened after 10 PM 🦉` : `Daylight squad — steady energy right through the day ☀️`}
                                 </p>
                             </div>
                             <div class="p-4 rounded-2xl bg-black/30 border border-white/15">
@@ -1130,7 +1728,7 @@
                                     ${s.hourCounts.map((c, h) => {
                                         const pct = Math.max(8, Math.round((c / maxHr) * 100));
                                         const isPeak = h === s.peakHour;
-                                        return `<div class="flex-1 rounded-t-md ${isPeak ? 'bg-amber-300' : 'bg-white/40'}" style="height:${pct}%" title="${formatHour12(h)}: ${c} msgs"></div>`;
+                                        return `<div class="flex-1 rounded-t-md ${isPeak ? 'bg-amber-300' : 'bg-white/40'}" style="height:${pct}%" title="${formatHour12(h)}: ${c}"></div>`;
                                     }).join('')}
                                 </div>
                                 <div class="flex justify-between text-[10px] text-white/65 font-semibold mt-2">
@@ -1139,73 +1737,97 @@
                             </div>
                         </div>
                     `;
-                } else if (currentSlideIdx === 4) {
-                    // SLIDE 5: BUSIEST DAY EVER
-                    const maxM = Math.max(...s.months.map(x => x[1]), 1);
-                    html = `
-                        <div class="animate-slidePop space-y-5">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-200">Phones Practically Melted</span>
-                            <div class="p-5 rounded-3xl bg-black/30 border border-white/20 text-center">
-                                <div class="text-xs font-bold uppercase tracking-wider text-cyan-200">Your Busiest Day Ever</div>
-                                <div class="text-3xl sm:text-4xl font-black text-white mt-1">${s.busiestDayFormatted}</div>
-                                <div class="inline-block mt-3 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-sm">
-                                    🔥 ${s.busiestDayCount.toLocaleString()} Messages in 1 Day
-                                </div>
-                            </div>
-                            <div class="p-4 rounded-2xl bg-black/25 border border-white/15">
-                                <div class="text-[11px] font-bold text-white/75 mb-3">Monthly Momentum</div>
-                                <div class="h-24 flex items-end gap-1.5">
-                                    ${s.months.map(([ym, cnt]) => {
-                                        const pct = Math.max(12, Math.round((cnt / maxM) * 100));
-                                        return `
-                                            <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-                                                <div class="w-full rounded-t-lg bg-gradient-to-t from-cyan-400 to-emerald-300" style="height:${pct}%"></div>
-                                                <span class="text-[9px] text-white/70 font-semibold">${formatMonthShort(ym)}</span>
-                                            </div>
-                                        `;
-                                    }).join('')}
-                                </div>
-                            </div>
-                        </div>
-                    `;
                 } else if (currentSlideIdx === 5) {
-                    // SLIDE 6: EMOJI & CATCHPHRASE HALL OF FAME
-                    const ems = s.topEmojis.slice(0, 5);
-                    const words = s.topWords.slice(0, 8);
+                    // SLIDE 6: BUSIEST DAY & LONGEST GHOSTING SILENCE
                     html = `
-                        <div class="animate-slidePop space-y-5">
-                            <span class="text-xs font-extrabold uppercase tracking-widest text-pink-200">Emoji &amp; Catchphrase DNA</span>
-                            <div>
-                                <h2 class="text-2xl sm:text-3xl font-black text-white mb-3">Your Favorite Vibes</h2>
-                                <div class="grid grid-cols-5 gap-2">
-                                    ${ems.length > 0 ? ems.map(([em, cnt]) => `
-                                        <div class="p-2.5 rounded-2xl bg-black/30 border border-white/15 text-center">
-                                            <div class="text-2xl sm:text-3xl">${em}</div>
-                                            <div class="text-[11px] font-bold text-white/80 mt-1">${cnt}</div>
-                                        </div>
-                                    `).join('') : '<p class="col-span-5 text-xs text-white/75">No emojis detected in this chat — pure text legends!</p>'}
+                        <div class="animate-slidePop space-y-4">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-cyan-200">Highs &amp; Silences</span>
+                            <div class="p-5 rounded-3xl bg-black/30 border border-white/20 text-center">
+                                <div class="text-xs font-bold uppercase tracking-wider text-cyan-200">🔥 Busiest Day Ever</div>
+                                <div class="text-3xl font-black text-white mt-1">${s.busiestDayFormatted}</div>
+                                <div class="inline-block mt-2.5 px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+                                    ${s.busiestDayCount.toLocaleString()} Messages in 24 Hours
                                 </div>
                             </div>
-                            <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-pink-200 mb-2.5">Most Spoken Words</div>
-                                <div class="flex flex-wrap gap-2">
-                                    ${words.length > 0 ? words.map(([w, cnt], idx) => `
-                                        <span class="px-3.5 py-1.5 rounded-full ${idx === 0 ? 'bg-white text-slate-950 font-extrabold' : 'bg-black/30 text-white border border-white/20 font-semibold'} text-xs sm:text-sm">
-                                            "${escapeHtml(w)}" <span class="opacity-70 text-[11px]">×${cnt}</span>
-                                        </span>
-                                    `).join('') : '<span class="text-xs text-white/75">Not enough text words yet.</span>'}
-                                </div>
+                            <div class="p-5 rounded-3xl bg-black/30 border border-white/15 text-center">
+                                <div class="text-xs font-bold uppercase tracking-wider text-rose-200">👻 Longest Ghosting Gap</div>
+                                <div class="text-3xl font-black text-white mt-1">${s.ghostGapLabel}</div>
+                                <p class="text-xs text-white/75 mt-1">
+                                    Pure radio silence ${s.ghostGapMonth ? `around ${s.ghostGapMonth}` : ''} — everyone vanished!
+                                </p>
                             </div>
                         </div>
                     `;
                 } else if (currentSlideIdx === 6) {
-                    // SLIDE 7: SQUAD AWARDS
+                    // SLIDE 7: EMOJIS, UNICODE CATCHPHRASES & LONGEST RANT
+                    const ems = s.topEmojis.slice(0, 5);
+                    const words = s.topWords.slice(0, 6);
+                    const rant = s.longestRant;
+                    html = `
+                        <div class="animate-slidePop space-y-4">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-pink-200">Vocabulary &amp; Rants</span>
+                            <div class="grid grid-cols-5 gap-2">
+                                ${ems.length > 0 ? ems.map(([em, cnt]) => `
+                                    <div class="p-2 rounded-2xl bg-black/30 border border-white/15 text-center">
+                                        <div class="text-2xl">${em}</div>
+                                        <div class="text-[10px] font-bold text-white/80 mt-0.5">${cnt}</div>
+                                    </div>
+                                `).join('') : '<p class="col-span-5 text-xs text-white/75">Zero emojis — pure text legends!</p>'}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${words.map(([w, cnt], i) => `
+                                    <span class="px-3 py-1 rounded-full ${i === 0 ? 'bg-white text-slate-950 font-extrabold' : 'bg-black/30 text-white border border-white/20 font-semibold'} text-xs">
+                                        "${escapeHtml(w)}" ×${cnt}
+                                    </span>
+                                `).join('')}
+                            </div>
+                            ${rant.words > 0 ? `
+                                <div class="p-4 rounded-2xl bg-black/35 border border-white/20">
+                                    <div class="flex items-center justify-between text-[11px] font-bold text-pink-200 mb-1">
+                                        <span>📜 Longest Single Rant</span>
+                                        <span>${escapeHtml(rant.sender)} · ${rant.words} words</span>
+                                    </div>
+                                    <p class="text-xs text-white/90 italic leading-relaxed">
+                                        "${escapeHtml(rant.text.slice(0, 145))}${rant.text.length > 145 ? '...' : ''}"
+                                    </p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                } else if (currentSlideIdx === 7) {
+                    // SLIDE 8: VIRAL DRAMA & CHAOS METER
+                    const items = [
+                        { icon: '🗑️', label: 'Secret Keeper (Deleted)', winner: s.deletedKing && s.deletedKing.deleted > 0 ? `${s.deletedKing.name} (${s.deletedKing.deleted} deleted)` : 'Zero secrets deleted!' },
+                        { icon: '🔫', label: 'Double-Text Streak', winner: s.burstKing ? `${s.burstKing.name} (${s.burstKing.maxBurst} in a row)` : '-' },
+                        { icon: '🏜️', label: 'Dry Texter Alert', winner: s.dryKing && s.dryKing.dryCount > 0 ? `${s.dryKing.name} (${s.dryKing.dryPct}% "ok/hmm")` : 'Nobody is dry here!' },
+                        { icon: '😂', label: 'Biggest Laugher', winner: s.laughKing && s.laughKing.laughs > 0 ? `${s.laughKing.name} (${s.laughKing.laughs} laughs)` : 'All serious business' },
+                        { icon: '📢', label: 'ALL CAPS Yeller', winner: s.capsKing && s.capsKing.capsYells > 0 ? `${s.capsKing.name} (${s.capsKing.capsYells} shouts)` : 'Indoor voices only' }
+                    ];
+                    html = `
+                        <div class="animate-slidePop space-y-3.5">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-rose-200">How Does It Know That?!</span>
+                            <h2 class="text-2xl sm:text-3xl font-black text-white">Chaos &amp; Drama Radar 🕵️</h2>
+                            <div class="space-y-2">
+                                ${items.map(it => `
+                                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-black/35 border border-white/15">
+                                        <span class="text-xl shrink-0">${it.icon}</span>
+                                        <div class="min-w-0">
+                                            <div class="text-[10px] font-bold uppercase tracking-wider text-rose-200">${it.label}</div>
+                                            <div class="text-sm font-extrabold text-white truncate">${escapeHtml(it.winner)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else if (currentSlideIdx === 8) {
+                    // SLIDE 9: SQUAD HALL OF FAME AWARDS
                     const topAwards = s.awards.slice(0, 4);
                     html = `
                         <div class="animate-slidePop space-y-4">
                             <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-200">Official Superlatives</span>
-                            <h2 class="text-3xl font-black text-white">Chat Hall of Fame 🏆</h2>
-                            <div class="space-y-2.5 pt-1">
+                            <h2 class="text-3xl font-black text-white">Squad Hall of Fame 🏆</h2>
+                            <div class="space-y-2.5">
                                 ${topAwards.map((a) => `
                                     <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-black/30 border border-white/15">
                                         <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0">${a.icon}</div>
@@ -1220,9 +1842,9 @@
                         </div>
                     `;
                 } else {
-                    // SLIDE 8: FINAL SHAREABLE SUMMARY CARD
+                    // SLIDE 10: FINAL WRAPPED SUMMARY CARD
                     html = `
-                        <div class="animate-slidePop space-y-5 text-center">
+                        <div class="animate-slidePop space-y-4 text-center">
                             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold uppercase tracking-widest">
                                 ${s.vibeEmoji} ${s.vibeTitle}
                             </div>
@@ -1231,7 +1853,7 @@
 
                             <div class="grid grid-cols-2 gap-2.5 text-left">
                                 <div class="p-3.5 rounded-2xl bg-black/35 border border-white/15">
-                                    <div class="text-[11px] text-slate-300">Total Messages</div>
+                                    <div class="text-[11px] text-slate-300">Messages</div>
                                     <div class="text-xl font-black text-emerald-300">${s.totalMessages.toLocaleString()}</div>
                                 </div>
                                 <div class="p-3.5 rounded-2xl bg-black/35 border border-white/15">
@@ -1248,39 +1870,90 @@
                                 </div>
                             </div>
 
-                            <div class="flex gap-2.5 pt-2">
-                                <button type="button" onclick="window.downloadRecapPoster()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
-                                    ⬇ Save PNG Card
+                            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                                <button type="button" onclick="window.openPosterStudio()" class="py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
+                                    🎨 4-Theme Poster
                                 </button>
-                                <button type="button" onclick="window.switchViewMode('dashboard')" class="flex-1 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/20 cursor-pointer">
-                                    📊 Full Stats
+                                <button type="button" onclick="window.shareRecapPosterNative()" class="py-3 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-extrabold text-xs sm:text-sm shadow-lg cursor-pointer">
+                                    📲 Share WhatsApp
                                 </button>
                             </div>
+                            <button type="button" onclick="window.switchViewMode('dashboard')" class="w-full py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/20 cursor-pointer">
+                                📊 Explore Heatmap &amp; Member Roasts →
+                            </button>
                         </div>
                     `;
                 }
 
                 storySlideContent.innerHTML = html;
+
+                // Bind interactive quiz buttons if Slide 4 is in quiz mode
+                storySlideContent.querySelectorAll('.quiz-guess-btn').forEach((btn) => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const guessed = btn.dataset.guessName;
+                        const winner = s.members[0]?.name;
+                        quizState = {
+                            answered: true,
+                            guessedName: guessed,
+                            correct: guessed === winner
+                        };
+                        launchConfetti(quizState.correct ? 120 : 60);
+                        renderStorySlide(3);
+                    });
+                });
+
+                // Trigger odometer numbers & celebratory confetti
+                animateOdometers(storySlideContent);
+                if (currentSlideIdx === 8 || currentSlideIdx === 9) {
+                    launchConfetti(85);
+                }
+
                 AudioEngine.playSlideChime();
-                resetAutoPlayTimer();
+                startStoryLoop();
             }
 
-            function resetAutoPlayTimer() {
-                clearInterval(autoPlayTimer);
-                if (!autoPlayEnabled || storySection.classList.contains('hidden')) return;
-                autoPlayTimer = setInterval(() => {
-                    if (currentSlideIdx < TOTAL_SLIDES - 1) {
-                        renderStorySlide(currentSlideIdx + 1);
-                    } else {
-                        clearInterval(autoPlayTimer);
+            // Real-Time 60fps Animated Progress Bar Loop (respects Hold-to-Pause & Quiz Wait)
+            function startStoryLoop() {
+                cancelAnimationFrame(storyRafId);
+                lastStoryTick = performance.now();
+                storyRafId = requestAnimationFrame(tickStoryProgress);
+            }
+
+            function tickStoryProgress(now) {
+                const dt = Math.min(100, now - lastStoryTick);
+                lastStoryTick = now;
+
+                const isQuizWaiting = currentSlideIdx === 3 && !quizState.answered && currentStats && currentStats.members.length >= 2;
+                const isStoryVisible = !recapView.classList.contains('hidden') && !storySection.classList.contains('hidden');
+
+                if (isStoryVisible && autoPlayEnabled && !isHoldingStory && !isQuizWaiting) {
+                    slideElapsedMs += dt;
+                    const pct = Math.min(100, (slideElapsedMs / SLIDE_DURATION_MS) * 100);
+                    const activeBar = storyProgressBars.querySelector(`[data-prog-idx="${currentSlideIdx}"]`);
+                    if (activeBar) activeBar.style.width = pct + '%';
+
+                    if (slideElapsedMs >= SLIDE_DURATION_MS) {
+                        if (currentSlideIdx < TOTAL_SLIDES - 1) {
+                            renderStorySlide(currentSlideIdx + 1);
+                            return;
+                        } else {
+                            return; // End on final slide
+                        }
                     }
-                }, 6500);
+                }
+                if (isStoryVisible) {
+                    storyRafId = requestAnimationFrame(tickStoryProgress);
+                }
             }
 
             /* ---------------------------------------------------------
-               8. FULL ANALYTICS DASHBOARD RENDERER
+               11. FULL DASHBOARD RENDERER (HEATMAP + MEMBER ROASTS + VIRAL RADAR)
             ---------------------------------------------------------- */
             function renderDashboard(s) {
+                document.getElementById('dashAvatarWrap').innerHTML = customAvatarUrl
+                    ? `<img src="${customAvatarUrl}" alt="Group Photo" class="w-full h-full object-cover">`
+                    : s.vibeEmoji;
                 document.getElementById('dashDateRange').textContent = `📅 ${s.dateRange}`;
                 document.getElementById('dashTitle').textContent = `${s.chatTitle} — ${s.recapYear} Recap`;
                 document.getElementById('dashVibeLine').textContent = s.vibeDesc;
@@ -1294,7 +1967,7 @@
                     { label: 'Total Messages', val: s.totalMessages.toLocaleString(), sub: `${s.avgPerDay}/day avg`, color: 'text-emerald-400' },
                     { label: 'Words Written', val: s.totalWords.toLocaleString(), sub: `~${s.bookPages} book pages`, color: 'text-cyan-400' },
                     { label: 'Active Days', val: s.activeDays.toLocaleString(), sub: `${s.longestStreak}-day best streak 🔥`, color: 'text-amber-400' },
-                    { label: 'Media & Links', val: (s.totalMedia + s.totalLinks).toLocaleString(), sub: `${s.totalMedia} media · ${s.totalLinks} links`, color: 'text-fuchsia-400' }
+                    { label: 'Media & Deleted', val: (s.totalMedia + s.totalDeleted).toLocaleString(), sub: `${s.totalMedia} media · ${s.totalDeleted} deleted`, color: 'text-fuchsia-400' }
                 ];
                 document.getElementById('dashKpiGrid').innerHTML = kpis.map((k) => `
                     <div class="p-5 rounded-3xl bg-slate-900/80 border border-white/10">
@@ -1304,26 +1977,36 @@
                     </div>
                 `).join('');
 
-                // Leaderboard
+                // Render GitHub-Style Activity Heatmap
+                renderActivityHeatmap(s);
+
+                // Clickable Leaderboard (Opens Member Roast Modal)
                 const barColors = [
                     'from-emerald-400 to-teal-300',
                     'from-cyan-400 to-blue-400',
                     'from-fuchsia-400 to-pink-400',
                     'from-amber-400 to-orange-400'
                 ];
-                document.getElementById('dashLeaderboard').innerHTML = s.members.slice(0, 6).map((m, idx) => `
-                    <div>
+                document.getElementById('dashLeaderboard').innerHTML = s.members.slice(0, 8).map((m, idx) => `
+                    <button type="button" data-member-idx="${idx}" class="member-row-btn w-full text-left p-3 rounded-2xl bg-slate-950/60 hover:bg-white/10 border border-white/10 hover:border-emerald-400/40 transition-all cursor-pointer">
                         <div class="flex items-center justify-between text-sm font-bold text-white mb-1.5">
-                            <span class="truncate pr-2">${idx === 0 ? '👑 ' : ''}${escapeHtml(m.name)}</span>
-                            <span class="text-xs text-slate-300 shrink-0">${m.count.toLocaleString()} msgs · ${m.pct}% <span class="text-slate-500">(${m.avgWords} w/msg)</span></span>
+                            <span class="truncate pr-2">${idx === 0 ? '👑 ' : ''}${escapeHtml(m.name)} <span class="text-[11px] font-semibold text-emerald-400/90 ml-1">(${m.roastTitle})</span></span>
+                            <span class="text-xs text-slate-300 shrink-0">${m.count.toLocaleString()} · ${m.pct}%</span>
                         </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
                             <div class="h-full rounded-full bg-gradient-to-r ${barColors[idx % barColors.length]}" style="width:${Math.max(4, m.pct)}%"></div>
                         </div>
-                    </div>
+                    </button>
                 `).join('');
 
-                // 24-Hour Bar Chart
+                document.querySelectorAll('.member-row-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const m = s.members[parseInt(btn.dataset.memberIdx, 10)];
+                        if (m) openMemberDeepDive(m);
+                    });
+                });
+
+                // 24-Hour Rhythm Bar Chart
                 const maxHr = Math.max(...s.hourCounts, 1);
                 document.getElementById('dashPeakHourBadge').textContent = `Peak: ${s.peakHourLabel}`;
                 document.getElementById('dashHourChart').innerHTML = s.hourCounts.map((c, h) => {
@@ -1338,6 +2021,45 @@
                         </div>
                     `;
                 }).join('');
+
+                // Viral Chaos & Ghosting Grid
+                const viralCards = [
+                    { icon: '👻', title: 'Longest Ghosting Gap', val: s.ghostGapLabel, sub: s.ghostGapMonth ? `Around ${s.ghostGapMonth}` : 'Silent spell' },
+                    { icon: '🗑️', title: 'Secret Keeper', val: s.deletedKing && s.deletedKing.deleted > 0 ? s.deletedKing.name : 'Clean Chat', sub: s.deletedKing && s.deletedKing.deleted > 0 ? `${s.deletedKing.deleted} deleted msgs` : '0 deleted messages' },
+                    { icon: '🔫', title: 'Double-Text Burst', val: s.burstKing ? s.burstKing.name : '-', sub: s.burstKing ? `${s.burstKing.maxBurst} consecutive msgs` : '' },
+                    { icon: '🏜️', title: 'Dry Texter Radar', val: s.dryKing && s.dryKing.dryCount > 0 ? s.dryKing.name : 'No Dry Texters', sub: s.dryKing && s.dryKing.dryCount > 0 ? `${s.dryKing.dryPct}% "ok/hmm/k"` : 'Full sentences only' },
+                    { icon: '❓', title: 'Top Interrogator', val: s.questionKing && s.questionKing.questions > 0 ? s.questionKing.name : '-', sub: s.questionKing ? `${s.questionKing.questions} questions asked` : '' },
+                    { icon: '📢', title: 'ALL CAPS Yeller', val: s.capsKing && s.capsKing.capsYells > 0 ? s.capsKing.name : 'Chill Voices', sub: s.capsKing && s.capsKing.capsYells > 0 ? `${s.capsKing.capsYells} SHOUTING msgs` : '0 caps yells' }
+                ];
+                document.getElementById('dashViralGrid').innerHTML = viralCards.map(c => `
+                    <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10">
+                        <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                            <span>${c.icon}</span><span>${c.title}</span>
+                        </div>
+                        <div class="text-base font-extrabold text-white mt-1 truncate">${escapeHtml(c.val)}</div>
+                        <div class="text-[11px] text-emerald-300/80 mt-0.5">${c.sub}</div>
+                    </div>
+                `).join('');
+
+                // Legendary Moments: First Message + Longest Rant
+                const fm = s.firstMessage;
+                const rant = s.longestRant;
+                document.getElementById('dashMoments').innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-950/70 border border-sky-400/25">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-sky-300 mb-1.5">
+                            <span>✨ First Message</span>
+                            <span>${escapeHtml(fm.sender)} · ${fm.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">"${escapeHtml(fm.text.slice(0, 180))}${fm.text.length > 180 ? '...' : ''}"</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-950/70 border border-fuchsia-400/25">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-fuchsia-300 mb-1.5">
+                            <span>📜 Longest Single Rant (${rant.words} words)</span>
+                            <span>${escapeHtml(rant.sender)}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">"${escapeHtml(rant.text.slice(0, 220))}${rant.text.length > 220 ? '...' : ''}"</p>
+                    </div>
+                `;
 
                 // Monthly Timeline Chart
                 const maxM = Math.max(...s.months.map(x => x[1]), 1);
@@ -1389,133 +2111,422 @@
             }
 
             /* ---------------------------------------------------------
-               9. HIGH-RES 1080x1920 PNG POSTER GENERATOR
+               12. GITHUB-STYLE 365-DAY ACTIVITY HEATMAP
             ---------------------------------------------------------- */
-            function downloadRecapPoster() {
+            function renderActivityHeatmap(s) {
+                const gridEl = document.getElementById('heatmapGrid');
+                const badgeEl = document.getElementById('heatmapTooltipBadge');
+                const spanEl = document.getElementById('heatmapSpanLabel');
+
+                if (!s.sortedDays.length) {
+                    gridEl.innerHTML = '<p class="text-xs text-slate-500">No date activity available.</p>';
+                    return;
+                }
+
+                // Anchor end date to the latest message date and show up to 52 weeks (364 days)
+                const endDate = new Date(s.sortedDays[s.sortedDays.length - 1] + 'T00:00:00');
+                const firstMsgDate = new Date(s.sortedDays[0] + 'T00:00:00');
+                const maxStart = new Date(endDate.getTime() - 363 * 86400000);
+                const startDate = firstMsgDate > maxStart ? firstMsgDate : maxStart;
+
+                // Align start back to Sunday
+                const alignedStart = new Date(startDate);
+                alignedStart.setDate(alignedStart.getDate() - alignedStart.getDay());
+
+                const counts = Object.values(s.dayMap);
+                const maxVal = Math.max(...counts, 1);
+
+                spanEl.textContent = `${startDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })} → ${endDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}`;
+                badgeEl.textContent = `Peak: ${s.busiestDayFormatted} (${s.busiestDayCount} msgs)`;
+
+                let weeksHtml = '';
+                const cursor = new Date(alignedStart);
+                let safeWeeks = 0;
+
+                while (cursor <= endDate && safeWeeks < 54) {
+                    safeWeeks++;
+                    let colHtml = '<div class="flex flex-col gap-1">';
+                    for (let dow = 0; dow < 7; dow++) {
+                        const yyyy = cursor.getFullYear();
+                        const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+                        const dd = String(cursor.getDate()).padStart(2, '0');
+                        const key = `${yyyy}-${mm}-${dd}`;
+                        const val = s.dayMap[key] || 0;
+                        const labelDate = cursor.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                        let cls = 'bg-slate-800/80';
+                        if (val > 0) {
+                            const ratio = val / maxVal;
+                            if (ratio > 0.72) cls = 'bg-emerald-300 shadow-sm shadow-emerald-400/50';
+                            else if (ratio > 0.42) cls = 'bg-emerald-500';
+                            else if (ratio > 0.18) cls = 'bg-emerald-700';
+                            else cls = 'bg-emerald-900';
+                        }
+
+                        colHtml += `<button type="button" data-hm-info="${labelDate} — ${val} msg${val === 1 ? '' : 's'}" class="hm-cell w-3.5 h-3.5 rounded-[4px] ${cls} hover:ring-2 hover:ring-white transition-all cursor-pointer" aria-label="${labelDate}: ${val} messages"></button>`;
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+                    colHtml += '</div>';
+                    weeksHtml += colHtml;
+                }
+
+                gridEl.innerHTML = weeksHtml;
+                gridEl.querySelectorAll('.hm-cell').forEach((cell) => {
+                    const show = () => { badgeEl.textContent = cell.dataset.hmInfo; };
+                    cell.addEventListener('mouseenter', show);
+                    cell.addEventListener('click', show);
+                });
+            }
+
+            /* ---------------------------------------------------------
+               13. INDIVIDUAL MEMBER DEEP-DIVE ROAST MODAL
+            ---------------------------------------------------------- */
+            function openMemberDeepDive(m) {
+                const initials = m.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                memberModalBody.innerHTML = `
+                    <div class="text-center mb-5">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-emerald-400 to-fuchsia-500 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg mb-3">
+                            ${escapeHtml(initials)}
+                        </div>
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/40 text-fuchsia-200 text-xs font-extrabold mb-2">
+                            ${m.roastTitle}
+                        </span>
+                        <h3 class="text-2xl font-black text-white">${escapeHtml(m.name)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">${m.roastLine}</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 mb-5">
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Messages</div>
+                            <div class="text-lg font-black text-emerald-400">${m.count.toLocaleString()} <span class="text-xs text-slate-400">(${m.pct}%)</span></div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Peak Hour</div>
+                            <div class="text-lg font-black text-amber-300">${m.peakHourLabel}</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Avg Reply Speed</div>
+                            <div class="text-lg font-black text-cyan-300">${m.avgReplyMin ? `~${m.avgReplyMin} min` : 'N/A'}</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Max Double-Text</div>
+                            <div class="text-lg font-black text-fuchsia-300">${m.maxBurst} in a row</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Dry Reply Rate</div>
+                            <div class="text-lg font-black text-rose-300">${m.dryPct}%</div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400">Deleted / Media</div>
+                            <div class="text-lg font-black text-white">${m.deleted} 🗑️ · ${m.media} 📸</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400 mb-2">Favorite Emojis</div>
+                            <div class="flex items-center gap-3 text-xl">
+                                ${m.topMemberEmojis.length ? m.topMemberEmojis.map(([em, c]) => `<span class="px-2.5 py-1 rounded-xl bg-white/10 text-base">${em} <span class="text-xs text-slate-300">×${c}</span></span>`).join('') : '<span class="text-xs text-slate-400">No emojis used</span>'}
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10">
+                            <div class="text-[10px] font-bold uppercase text-slate-400 mb-2">Signature Words</div>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${m.topMemberWords.length ? m.topMemberWords.map(([w, c]) => `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">${escapeHtml(w)} ×${c}</span>`).join('') : '<span class="text-xs text-slate-400">Not enough unique words</span>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                memberModal.classList.remove('hidden');
+                memberModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMemberModal() {
+                memberModal.classList.add('hidden');
+                memberModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            /* ---------------------------------------------------------
+               14. 4-THEME HD POSTER GENERATOR + INDIVIDUAL SLIDE EXPORT
+            ---------------------------------------------------------- */
+            const POSTER_THEMES = {
+                emerald: {
+                    bg: ['#022c22', '#0f172a', '#3b0764'],
+                    glow1: 'rgba(16, 185, 129, 0.35)',
+                    glow2: 'rgba(236, 72, 153, 0.35)',
+                    kicker: '#6ee7b7',
+                    title: '#ffffff',
+                    heroNum: '#34d399',
+                    pillBg: 'rgba(255,255,255,0.12)',
+                    pillText: '#fde047',
+                    cardBg: 'rgba(15,23,42,0.75)',
+                    cardBorder: 'rgba(255,255,255,0.16)',
+                    cardLabel: '#94a3b8',
+                    cardColors: ['#fbbf24', '#f472b6', '#38bdf8', '#ffffff'],
+                    footerBg: 'rgba(251, 191, 36, 0.16)',
+                    footerText: '#fde047'
+                },
+                acid: {
+                    bg: ['#050505', '#111827', '#0a0a0a'],
+                    glow1: 'rgba(190, 242, 100, 0.28)',
+                    glow2: 'rgba(168, 85, 247, 0.32)',
+                    kicker: '#bef264',
+                    title: '#ffffff',
+                    heroNum: '#bef264',
+                    pillBg: '#bef264',
+                    pillText: '#050505',
+                    cardBg: '#171717',
+                    cardBorder: 'rgba(190, 242, 100, 0.35)',
+                    cardLabel: '#a3a3a3',
+                    cardColors: ['#bef264', '#e879f9', '#38bdf8', '#ffffff'],
+                    footerBg: 'rgba(190, 242, 100, 0.18)',
+                    footerText: '#bef264'
+                },
+                sunset: {
+                    bg: ['#450a0a', '#7c2d12', '#1c1917'],
+                    glow1: 'rgba(251, 191, 36, 0.35)',
+                    glow2: 'rgba(244, 63, 94, 0.35)',
+                    kicker: '#fde68a',
+                    title: '#fffbeb',
+                    heroNum: '#fbbf24',
+                    pillBg: 'rgba(251, 191, 36, 0.2)',
+                    pillText: '#fde68a',
+                    cardBg: 'rgba(28, 25, 23, 0.72)',
+                    cardBorder: 'rgba(251, 191, 36, 0.28)',
+                    cardLabel: '#fed7aa',
+                    cardColors: ['#fde047', '#fb7185', '#fdba74', '#fffbeb'],
+                    footerBg: 'rgba(251, 146, 60, 0.22)',
+                    footerText: '#fef08a'
+                },
+                minimal: {
+                    bg: ['#09090b', '#18181b', '#09090b'],
+                    glow1: 'rgba(255, 255, 255, 0.08)',
+                    glow2: 'rgba(148, 163, 184, 0.08)',
+                    kicker: '#a1a1aa',
+                    title: '#fafafa',
+                    heroNum: '#ffffff',
+                    pillBg: 'rgba(255,255,255,0.1)',
+                    pillText: '#f4f4f5',
+                    cardBg: 'rgba(255,255,255,0.05)',
+                    cardBorder: 'rgba(255,255,255,0.15)',
+                    cardLabel: '#a1a1aa',
+                    cardColors: ['#ffffff', '#e4e4e7', '#d4d4d8', '#ffffff'],
+                    footerBg: 'rgba(255,255,255,0.08)',
+                    footerText: '#e4e4e7'
+                }
+            };
+
+            function renderPosterCanvas(themeKey = 'emerald') {
                 if (!currentStats) return;
-                try {
-                    const s = currentStats;
-                    const cvs = document.getElementById('posterCanvas');
-                    const ctx = cvs.getContext('2d');
-                    const W = cvs.width, H = cvs.height;
+                const s = currentStats;
+                const th = POSTER_THEMES[themeKey] || POSTER_THEMES.emerald;
+                const cvs = document.getElementById('posterCanvas');
+                const ctx = cvs.getContext('2d');
+                const W = cvs.width, H = cvs.height;
 
-                    // Background Rich Gradient
-                    const grad = ctx.createLinearGradient(0, 0, W, H);
-                    grad.addColorStop(0, '#022c22');
-                    grad.addColorStop(0.5, '#0f172a');
-                    grad.addColorStop(1, '#3b0764');
-                    ctx.fillStyle = grad;
-                    ctx.fillRect(0, 0, W, H);
+                // Background Gradient
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, th.bg[0]);
+                grad.addColorStop(0.5, th.bg[1]);
+                grad.addColorStop(1, th.bg[2]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
 
-                    // Ambient Glow Circles
-                    const g1 = ctx.createRadialGradient(220, 320, 40, 220, 320, 420);
-                    g1.addColorStop(0, 'rgba(16, 185, 129, 0.35)');
-                    g1.addColorStop(1, 'rgba(16, 185, 129, 0)');
-                    ctx.fillStyle = g1;
-                    ctx.fillRect(0, 0, W, H);
+                // Ambient Glows
+                const g1 = ctx.createRadialGradient(220, 320, 40, 220, 320, 440);
+                g1.addColorStop(0, th.glow1);
+                g1.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g1;
+                ctx.fillRect(0, 0, W, H);
 
-                    const g2 = ctx.createRadialGradient(860, 1480, 40, 860, 1480, 460);
-                    g2.addColorStop(0, 'rgba(236, 72, 153, 0.35)');
-                    g2.addColorStop(1, 'rgba(236, 72, 153, 0)');
-                    ctx.fillStyle = g2;
-                    ctx.fillRect(0, 0, W, H);
+                const g2 = ctx.createRadialGradient(860, 1480, 40, 860, 1480, 480);
+                g2.addColorStop(0, th.glow2);
+                g2.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = g2;
+                ctx.fillRect(0, 0, W, H);
 
-                    // Header Kicker
-                    ctx.fillStyle = '#6ee7b7';
-                    ctx.font = 'bold 34px Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(`WHATSAPP RECAP · ${s.recapYear}`, W / 2, 170);
+                ctx.textAlign = 'center';
 
-                    // Chat Title
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = '900 72px Inter, sans-serif';
-                    ctx.fillText(s.chatTitle.slice(0, 24), W / 2, 275);
+                // Optional Group Avatar Circle at Top
+                let topOffset = 150;
+                if (customAvatarImg) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(W / 2, 165, 78, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.clip();
+                    ctx.drawImage(customAvatarImg, W / 2 - 78, 87, 156, 156);
+                    ctx.restore();
+                    ctx.strokeStyle = th.kicker;
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(W / 2, 165, 80, 0, Math.PI * 2);
+                    ctx.stroke();
+                    topOffset = 300;
+                }
 
-                    // Vibe Pill
-                    ctx.fillStyle = 'rgba(255,255,255,0.12)';
-                    roundRect(ctx, W / 2 - 280, 325, 560, 82, 41);
+                // Kicker
+                ctx.fillStyle = th.kicker;
+                ctx.font = 'bold 32px Inter, sans-serif';
+                ctx.fillText(`WHATSAPP RECAP · ${s.recapYear}`, W / 2, topOffset);
+
+                // Title
+                ctx.fillStyle = th.title;
+                ctx.font = '900 68px Inter, sans-serif';
+                ctx.fillText(s.chatTitle.slice(0, 24), W / 2, topOffset + 90);
+
+                // Vibe Pill
+                ctx.fillStyle = th.pillBg;
+                roundRect(ctx, W / 2 - 290, topOffset + 135, 580, 78, 39);
+                ctx.fill();
+                ctx.fillStyle = th.pillText;
+                ctx.font = 'bold 32px Inter, sans-serif';
+                ctx.fillText(`${s.vibeEmoji}  ${s.vibeTitle.toUpperCase()}`, W / 2, topOffset + 186);
+
+                // Big Hero Stat Card
+                const heroY = topOffset + 260;
+                ctx.fillStyle = th.cardBg;
+                roundRect(ctx, 90, heroY, W - 180, 290, 44);
+                ctx.fill();
+                ctx.strokeStyle = th.cardBorder;
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.fillStyle = th.heroNum;
+                ctx.font = '900 124px Inter, sans-serif';
+                ctx.fillText(s.totalMessages.toLocaleString(), W / 2, heroY + 155);
+                ctx.fillStyle = th.cardLabel;
+                ctx.font = '700 34px Inter, sans-serif';
+                ctx.fillText(`TOTAL MESSAGES · ${s.longestStreak} DAY STREAK 🔥`, W / 2, heroY + 230);
+
+                // 2x2 Stat Cards
+                const cards = [
+                    { label: 'TOP CHATTER', val: (s.members[0]?.name || '-').slice(0, 14), color: th.cardColors[0] },
+                    { label: 'PEAK HOUR', val: s.peakHourLabel, color: th.cardColors[1] },
+                    { label: 'GHOSTING GAP', val: s.ghostGapLabel, color: th.cardColors[2] },
+                    { label: 'TOP EMOJI', val: `${s.topEmojis[0]?.[0] || '💬'} ×${s.topEmojis[0]?.[1] || 0}`, color: th.cardColors[3] }
+                ];
+
+                const gridY = heroY + 335;
+                cards.forEach((c, idx) => {
+                    const col = idx % 2;
+                    const row = Math.floor(idx / 2);
+                    const cx = 90 + col * 465;
+                    const cy = gridY + row * 240;
+
+                    ctx.fillStyle = th.cardBg;
+                    roundRect(ctx, cx, cy, 435, 205, 36);
                     ctx.fill();
-                    ctx.fillStyle = '#fde047';
-                    ctx.font = 'bold 34px Inter, sans-serif';
-                    ctx.fillText(`${s.vibeEmoji}  ${s.vibeTitle.toUpperCase()}`, W / 2, 378);
-
-                    // Big Hero Number Box
-                    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-                    roundRect(ctx, 90, 470, W - 180, 310, 44);
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = th.cardBorder;
+                    ctx.lineWidth = 2;
                     ctx.stroke();
 
-                    ctx.fillStyle = '#34d399';
-                    ctx.font = '900 130px Inter, sans-serif';
-                    ctx.fillText(s.totalMessages.toLocaleString(), W / 2, 635);
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.font = '600 36px Inter, sans-serif';
-                    ctx.fillText(`TOTAL MESSAGES · ${s.longestStreak} DAY STREAK 🔥`, W / 2, 715);
+                    ctx.fillStyle = th.cardLabel;
+                    ctx.font = 'bold 25px Inter, sans-serif';
+                    ctx.fillText(c.label, cx + 217, cy + 72);
 
-                    // 2x2 Stat Cards
-                    const cards = [
-                        { label: 'TOP CHATTER', val: (s.members[0]?.name || '-').slice(0, 14), color: '#fbbf24' },
-                        { label: 'PEAK HOUR', val: s.peakHourLabel, color: '#f472b6' },
-                        { label: 'WORDS TYPED', val: s.totalWords.toLocaleString(), color: '#38bdf8' },
-                        { label: 'TOP EMOJI', val: `${s.topEmojis[0]?.[0] || '💬'} ×${s.topEmojis[0]?.[1] || 0}`, color: '#ffffff' }
-                    ];
+                    ctx.fillStyle = c.color;
+                    ctx.font = '900 46px Inter, sans-serif';
+                    ctx.fillText(c.val, cx + 217, cy + 148);
+                });
 
-                    cards.forEach((c, idx) => {
-                        const col = idx % 2;
-                        const row = Math.floor(idx / 2);
-                        const cx = 90 + col * 465;
-                        const cy = 830 + row * 255;
+                // Signature Words Strip
+                const wordsY = Math.min(1530, gridY + 520);
+                ctx.fillStyle = th.cardLabel;
+                ctx.font = 'bold 26px Inter, sans-serif';
+                ctx.fillText('SIGNATURE CATCHPHRASES', W / 2, wordsY);
 
-                        ctx.fillStyle = 'rgba(15,23,42,0.72)';
-                        roundRect(ctx, cx, cy, 435, 220, 36);
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-                        ctx.lineWidth = 2;
-                        ctx.stroke();
+                const topW = s.topWords.slice(0, 4).map(w => `#${w[0]}`).join('   ');
+                ctx.fillStyle = th.title;
+                ctx.font = 'bold 40px Inter, sans-serif';
+                ctx.fillText(topW || '#BestMemories', W / 2, wordsY + 65);
 
-                        ctx.fillStyle = '#94a3b8';
-                        ctx.font = 'bold 26px Inter, sans-serif';
-                        ctx.fillText(c.label, cx + 217, cy + 78);
+                // Busiest Day Callout
+                ctx.fillStyle = th.footerBg;
+                roundRect(ctx, 110, 1650, W - 220, 110, 30);
+                ctx.fill();
+                ctx.fillStyle = th.footerText;
+                ctx.font = 'bold 31px Inter, sans-serif';
+                ctx.fillText(`🔥 Busiest Day: ${s.busiestDayFormatted} (${s.busiestDayCount} msgs)`, W / 2, 1716);
 
-                        ctx.fillStyle = c.color;
-                        ctx.font = '900 50px Inter, sans-serif';
-                        ctx.fillText(c.val, cx + 217, cy + 158);
-                    });
+                // Footer Credit
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.font = '600 25px Inter, sans-serif';
+                ctx.fillText(`WhatsApp Recap Studio · ${s.dateRange}`, W / 2, 1845);
+            }
 
-                    // Top Words Strip
-                    ctx.fillStyle = '#94a3b8';
-                    ctx.font = 'bold 28px Inter, sans-serif';
-                    ctx.fillText('SIGNATURE CATCHPHRASES', W / 2, 1430);
+            // Export ANY Active Story Slide cleanly as a 1080x1920 PNG
+            function exportCurrentSlidePng() {
+                if (!currentStats) return;
+                const s = currentStats;
+                const cvs = document.getElementById('slideExportCanvas');
+                const ctx = cvs.getContext('2d');
+                const W = cvs.width, H = cvs.height;
 
-                    const topW = s.topWords.slice(0, 4).map(w => `#${w[0]}`).join('   ');
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.font = 'bold 42px Inter, sans-serif';
-                    ctx.fillText(topW || '#BestMemories', W / 2, 1505);
+                const slidePalettes = [
+                    ['#059669', '#0f172a'], ['#0284c7', '#0f172a'], ['#4f46e5', '#0f172a'],
+                    ['#ea580c', '#4c0519'], ['#a21caf', '#0f172a'], ['#0891b2', '#0f172a'],
+                    ['#db2777', '#2e1065'], ['#be123c', '#0f172a'], ['#0d9488', '#1e1b4b'],
+                    ['#022c22', '#3b0764']
+                ];
+                const pal = slidePalettes[currentSlideIdx] || slidePalettes[0];
 
-                    // Busiest Day Footer Callout
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
-                    roundRect(ctx, 130, 1580, W - 260, 120, 32);
-                    ctx.fill();
-                    ctx.fillStyle = '#fde047';
-                    ctx.font = 'bold 32px Inter, sans-serif';
-                    ctx.fillText(`Busiest Day: ${s.busiestDayFormatted} (${s.busiestDayCount} msgs)`, W / 2, 1652);
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, pal[0]);
+                grad.addColorStop(1, pal[1]);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
 
-                    // Footer Credit
-                    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-                    ctx.font = '600 26px Inter, sans-serif';
-                    ctx.fillText(`Generated privately with WhatsApp Recap Studio · ${s.dateRange}`, W / 2, 1835);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(255,255,255,0.75)';
+                ctx.font = 'bold 32px Inter, sans-serif';
+                ctx.fillText(`${s.chatTitle.toUpperCase()} · SLIDE ${currentSlideIdx + 1}/${TOTAL_SLIDES}`, W / 2, 160);
 
-                    // Trigger download
-                    const link = document.createElement('a');
-                    link.download = `whatsapp-recap-${s.recapYear}.png`;
-                    link.href = cvs.toDataURL('image/png');
-                    link.click();
-                    showToast('Poster saved as PNG! 🎉');
-                } catch (err) {
-                    showToast('Could not generate poster on this browser.');
-                }
+                // Extract headline & key lines for crisp slide export
+                const slideSpecs = [
+                    { title: `${s.recapYear} WhatsApp Recap`, big: s.vibeEmoji, sub: s.vibeTitle, detail: s.dateRange },
+                    { title: 'WHERE IT ALL BEGAN', big: '✨', sub: s.firstMessage.sender, detail: `"${s.firstMessage.text.slice(0, 68)}"` },
+                    { title: 'TOTAL MESSAGES', big: s.totalMessages.toLocaleString(), sub: `${s.totalWords.toLocaleString()} Words Typed`, detail: `🔥 ${s.longestStreak}-Day Streak · ~${s.bookPages} Book Pages` },
+                    { title: 'WHO CARRIED THE CHAT?', big: `👑 ${s.members[0]?.name || '-'}`, sub: `${s.members[0]?.count.toLocaleString() || 0} msgs (${s.members[0]?.pct || 0}%)`, detail: s.members.slice(1, 3).map(m => `${m.name}: ${m.pct}%`).join('  ·  ') },
+                    { title: 'PEAK CHAT HOUR', big: s.peakHourLabel, sub: `${s.nightPct}% Late-Night Energy 🦉`, detail: 'Your 24-Hour Chat Rhythm' },
+                    { title: 'BUSIEST DAY & GHOSTING', big: `${s.busiestDayCount} MSGS`, sub: `Peak Day: ${s.busiestDayFormatted}`, detail: `👻 Longest Silence: ${s.ghostGapLabel}` },
+                    { title: 'TOP EMOJI & WORDS', big: s.topEmojis.slice(0, 4).map(e => e[0]).join(' ') || '💬', sub: s.topWords.slice(0, 3).map(w => `#${w[0]}`).join('  '), detail: `Longest Rant: ${s.longestRant.sender} (${s.longestRant.words} words)` },
+                    { title: 'CHAOS & DRAMA RADAR', big: '🕵️', sub: `Secret Keeper: ${s.deletedKing?.deleted > 0 ? s.deletedKing.name : 'None'}`, detail: `Double-Text: ${s.burstKing?.name} (${s.burstKing?.maxBurst}x) · Dry: ${s.dryKing?.name}` },
+                    { title: 'SQUAD HALL OF FAME', big: '🏆', sub: s.awards.slice(0, 2).map(a => `${a.icon} ${a.winner}`).join(' · '), detail: s.awards.slice(2, 4).map(a => `${a.icon} ${a.winner}`).join(' · ') },
+                    { title: `${s.vibeEmoji} ${s.vibeTitle}`, big: s.totalMessages.toLocaleString(), sub: `Top Chatter: ${s.members[0]?.name}`, detail: `Peak: ${s.peakHourLabel} · Streak: ${s.longestStreak} Days` }
+                ];
+                const spec = slideSpecs[currentSlideIdx];
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = '800 42px Inter, sans-serif';
+                ctx.fillText(spec.title, W / 2, 540);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 115px Inter, sans-serif';
+                ctx.fillText(spec.big.slice(0, 18), W / 2, 820);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '700 44px Inter, sans-serif';
+                ctx.fillText(spec.sub.slice(0, 38), W / 2, 980);
+
+                ctx.fillStyle = 'rgba(0,0,0,0.35)';
+                roundRect(ctx, 100, 1120, W - 200, 160, 40);
+                ctx.fill();
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = '600 34px Inter, sans-serif';
+                ctx.fillText(spec.detail.slice(0, 48), W / 2, 1212);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.45)';
+                ctx.font = '600 28px Inter, sans-serif';
+                ctx.fillText('Created with WhatsApp Recap Studio', W / 2, 1800);
+
+                const link = document.createElement('a');
+                link.download = `whatsapp-recap-slide-${currentSlideIdx + 1}.png`;
+                link.href = cvs.toDataURL('image/png');
+                link.click();
+                showToast(`Slide ${currentSlideIdx + 1} saved as PNG! 📸`);
             }
 
             function roundRect(ctx, x, y, w, h, r) {
@@ -1528,8 +2539,62 @@
                 ctx.closePath();
             }
 
+            function openPosterStudio() {
+                if (!currentStats) return;
+                renderPosterCanvas(activePosterTheme);
+                posterStudioModal.classList.remove('hidden');
+                posterStudioModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closePosterStudio() {
+                posterStudioModal.classList.add('hidden');
+                posterStudioModal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+
+            function downloadStudioPoster() {
+                renderPosterCanvas(activePosterTheme);
+                const cvs = document.getElementById('posterCanvas');
+                const link = document.createElement('a');
+                link.download = `whatsapp-recap-${currentStats.recapYear}-${activePosterTheme}.png`;
+                link.href = cvs.toDataURL('image/png');
+                link.click();
+                showToast('HD Poster downloaded! 🎉');
+            }
+
+            // Native Mobile Web Share API (Shares actual PNG to WhatsApp Status/Group!)
+            async function shareRecapPosterNative() {
+                if (!currentStats) return;
+                renderPosterCanvas(activePosterTheme);
+                const cvs = document.getElementById('posterCanvas');
+                const shareText = `✨ ${currentStats.chatTitle} — ${currentStats.recapYear} WhatsApp Recap!\n💬 ${currentStats.totalMessages.toLocaleString()} messages · 👑 #1: ${currentStats.members[0]?.name} · 🔥 ${currentStats.longestStreak}-day streak!`;
+
+                try {
+                    const blob = await new Promise(resolve => cvs.toBlob(resolve, 'image/png'));
+                    const file = new File([blob], `whatsapp-recap-${currentStats.recapYear}.png`, { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: `${currentStats.chatTitle} WhatsApp Recap`,
+                            text: shareText,
+                            files: [file]
+                        });
+                        showToast('Shared successfully! 🚀');
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+
+                // Fallback for desktop browsers: download PNG + open WhatsApp Web text share
+                downloadStudioPoster();
+                window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+                showToast('Poster saved! Attach it in the opened WhatsApp window 📲');
+            }
+
             /* ---------------------------------------------------------
-               10. CLIPBOARD SUMMARY COPY (USING document.execCommand)
+               15. CLIPBOARD COPY (USING document.execCommand)
             ---------------------------------------------------------- */
             function copyRecapSummary() {
                 if (!currentStats) return;
@@ -1537,12 +2602,12 @@
                 const summary = [
                     `✨ ${s.chatTitle} — ${s.recapYear} WhatsApp Recap ✨`,
                     `Vibe: ${s.vibeEmoji} ${s.vibeTitle}`,
-                    `💬 Total Messages: ${s.totalMessages.toLocaleString()}`,
-                    `📖 Words Typed: ${s.totalWords.toLocaleString()} (~${s.bookPages} book pages)`,
+                    `💬 Total Messages: ${s.totalMessages.toLocaleString()} (~${s.bookPages} book pages)`,
                     `🔥 Longest Streak: ${s.longestStreak} days`,
                     `👑 Top Chatter: ${s.members[0]?.name || '-'} (${s.members[0]?.pct || 0}%)`,
-                    `🌙 Peak Hour: ${s.peakHourLabel}`,
-                    `📅 Busiest Day: ${s.busiestDayFormatted} (${s.busiestDayCount} msgs)`,
+                    `🌙 Peak Hour: ${s.peakHourLabel} (${s.nightPct}% late-night)`,
+                    `👻 Longest Ghosting Gap: ${s.ghostGapLabel}`,
+                    `🗑️ Secret Keeper: ${s.deletedKing?.deleted > 0 ? `${s.deletedKing.name} (${s.deletedKing.deleted} deleted)` : 'Zero secrets'}`,
                     `😂 Top Emoji: ${s.topEmojis[0]?.[0] || '💬'} (×${s.topEmojis[0]?.[1] || 0})`
                 ].join('\n');
 
@@ -1555,38 +2620,64 @@
                     ta.select();
                     document.execCommand('copy');
                     document.body.removeChild(ta);
-                    showToast('Recap summary copied! Paste it in your WhatsApp group 📋');
+                    showToast('Full stats copied! Paste into your WhatsApp group 📋');
                 } catch (_) {
-                    showToast('Copy failed — try downloading the PNG poster instead.');
+                    showToast('Copy failed — try Poster Studio instead.');
                 }
             }
 
             /* ---------------------------------------------------------
-               11. PROCESS CHAT & LAUNCH RECAP VIEW
+               16. ASYNC PROCESS & LAUNCH RECAP
             ---------------------------------------------------------- */
-            function processAndLaunch(rawText, customTitle) {
+            async function processAndLaunch(rawText, customTitle) {
                 clearInputError();
-                const messages = parseWhatsAppChat(rawText);
 
-                if (!messages || messages.length < 2) {
-                    showInputError(
-                        '<strong>Could not read WhatsApp messages.</strong> Make sure you uploaded a genuine WhatsApp exported <code>.txt</code> or <code>.zip</code> file (format like <code>14/02/2026, 11:42 pm - Name: Message</code>), or click <strong>Try Instant Demo Recap</strong> above!'
-                    );
-                    return;
+                // Show smooth parsing overlay for large files
+                const showLoader = rawText.length > 40000;
+                if (showLoader) {
+                    parsingOverlay.classList.remove('hidden');
+                    parsingOverlay.classList.add('flex');
+                    parsingProgressBar.style.width = '10%';
+                    parsingStatusText.textContent = 'Scanning chat lines...';
                 }
 
-                currentStats = computeAnalytics(messages, customTitle);
-                renderDashboard(currentStats);
+                try {
+                    const messages = await parseWhatsAppChatAsync(rawText, (pct, done, total) => {
+                        if (showLoader) {
+                            parsingProgressBar.style.width = Math.max(10, pct) + '%';
+                            parsingStatusText.textContent = `Parsing ${done.toLocaleString()} / ${total.toLocaleString()} lines...`;
+                        }
+                    });
 
-                uploadView.classList.add('hidden');
-                recapView.classList.remove('hidden');
-                newRecapBtn.classList.remove('hidden');
-                newRecapBtn.classList.add('inline-flex');
+                    if (!messages || messages.length < 2) {
+                        showInputError(
+                            '<strong>Could not read WhatsApp messages.</strong> Make sure you uploaded a genuine WhatsApp exported <code>.txt</code> or <code>.zip</code> file, or click <strong>Try Instant Demo Recap</strong> above!'
+                        );
+                        return;
+                    }
 
-                switchViewMode('story');
-                renderStorySlide(0);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                showToast(`Analyzed ${currentStats.totalMessages.toLocaleString()} messages! 🚀`);
+                    rawParsedMessages = messages;
+                    rawChatTitle = customTitle || '';
+                    activeFilter = 'all';
+                    quizState = { answered: false, guessedName: null, correct: false };
+
+                    currentStats = computeAnalytics(rawParsedMessages, rawChatTitle);
+                    buildDateFilterPills();
+                    renderDashboard(currentStats);
+
+                    uploadView.classList.add('hidden');
+                    recapView.classList.remove('hidden');
+                    newRecapBtn.classList.remove('hidden');
+                    newRecapBtn.classList.add('inline-flex');
+
+                    switchViewMode('story');
+                    renderStorySlide(0);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    showToast(`Analyzed ${currentStats.totalMessages.toLocaleString()} messages! 🚀`);
+                } finally {
+                    parsingOverlay.classList.add('hidden');
+                    parsingOverlay.classList.remove('flex');
+                }
             }
 
             function switchViewMode(mode) {
@@ -1598,9 +2689,9 @@
                     dashboardSection.classList.add('hidden');
                     modeStoryBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 transition-all cursor-pointer';
                     modeDashBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all cursor-pointer';
-                    resetAutoPlayTimer();
+                    startStoryLoop();
                 } else {
-                    clearInterval(autoPlayTimer);
+                    cancelAnimationFrame(storyRafId);
                     storySection.classList.add('hidden');
                     dashboardSection.classList.remove('hidden');
                     modeDashBtn.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 transition-all cursor-pointer';
@@ -1609,7 +2700,7 @@
             }
 
             function returnToUploadStudio() {
-                clearInterval(autoPlayTimer);
+                cancelAnimationFrame(storyRafId);
                 recapView.classList.add('hidden');
                 uploadView.classList.remove('hidden');
                 newRecapBtn.classList.add('hidden');
@@ -1618,11 +2709,12 @@
             }
 
             // Expose helpers for inline slide buttons
-            window.downloadRecapPoster = downloadRecapPoster;
+            window.openPosterStudio = openPosterStudio;
+            window.shareRecapPosterNative = shareRecapPosterNative;
             window.switchViewMode = switchViewMode;
 
             /* ---------------------------------------------------------
-               12. FILE (.TXT / .ZIP) & DIRECT URL HANDLERS
+               17. FILE (.TXT / .ZIP), GROUP PHOTO & URL HANDLERS
             ---------------------------------------------------------- */
             async function handleUploadedFile(file) {
                 if (!file) return;
@@ -1636,7 +2728,7 @@
                 try {
                     if (file.name.toLowerCase().endsWith('.zip')) {
                         if (typeof JSZip === 'undefined') {
-                            showInputError('ZIP reader failed to load. Please unzip the file and upload the <code>.txt</code> inside.');
+                            showInputError('ZIP reader unavailable. Please unzip the file and upload the <code>.txt</code> inside.');
                             return;
                         }
                         const zip = await JSZip.loadAsync(file);
@@ -1651,28 +2743,24 @@
                             return;
                         }
                         const content = await txtFile.async('string');
-                        processAndLaunch(content, cleanTitle);
+                        await processAndLaunch(content, cleanTitle);
                     } else {
                         const content = await file.text();
-                        processAndLaunch(content, cleanTitle);
+                        await processAndLaunch(content, cleanTitle);
                     }
-                } catch (err) {
-                    showInputError('Failed to read that file. Please try exporting your WhatsApp chat again without media.');
+                } catch (_) {
+                    showInputError('Failed to read that file. Please export your WhatsApp chat again without media.');
                 }
             }
 
             async function handleUrlFetch() {
                 clearInputError();
                 const url = document.getElementById('chatUrlInput').value.trim();
-                if (!url) {
-                    showInputError('Please paste a URL first.');
-                    return;
-                }
+                if (!url) { showInputError('Please paste a URL first.'); return; }
 
-                // Friendly catch for standard encrypted WhatsApp invite/web links
                 if (/whatsapp\.com|wa\.me/i.test(url)) {
                     showInputError(
-                        '<strong>WhatsApp links are End-to-End Encrypted!</strong> No website can read messages directly from a <code>wa.me</code> or <code>whatsapp.com</code> link. To get your real Recap, open the chat on WhatsApp → <strong>Export Chat (Without Media)</strong> → upload the file in the <strong>📁 Upload .txt / .zip</strong> tab!'
+                        '<strong>WhatsApp links are End-to-End Encrypted!</strong> No website can read messages directly from a <code>wa.me</code> or <code>whatsapp.com</code> link. Export your chat without media on WhatsApp and drop it in the <strong>📁 Upload .txt / .zip</strong> tab!'
                     );
                     return;
                 }
@@ -1686,22 +2774,49 @@
                     const res = await fetch(url);
                     if (!res.ok) throw new Error('HTTP ' + res.status);
                     const text = await res.text();
-                    processAndLaunch(text, 'Linked WhatsApp Chat');
+                    await processAndLaunch(text, 'Linked WhatsApp Chat');
                 } catch (_) {
-                    showInputError('Could not fetch that link (the host may block cross-origin requests). Download the <code>.txt</code> file and drop it in the <strong>📁 Upload .txt / .zip</strong> tab instead!');
+                    showInputError('Could not fetch that link (CORS blocked or invalid URL). Download the <code>.txt</code> and drop it in the Upload tab!');
                 } finally {
                     btn.disabled = false;
                     btn.textContent = oldText;
                 }
             }
 
+            // Custom Group Photo Handler
+            const chatAvatarInput = document.getElementById('chatAvatarInput');
+            const dpPreviewWrap = document.getElementById('dpPreviewWrap');
+            const clearAvatarBtn = document.getElementById('clearAvatarBtn');
+
+            chatAvatarInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    customAvatarImg = img;
+                    customAvatarUrl = url;
+                    dpPreviewWrap.innerHTML = `<img src="${url}" alt="Group Photo" class="w-full h-full object-cover">`;
+                    clearAvatarBtn.classList.remove('hidden');
+                    showToast('Group photo added! It will appear on your Intro & Poster 🖼️');
+                };
+                img.src = url;
+            });
+
+            clearAvatarBtn.addEventListener('click', () => {
+                customAvatarImg = null;
+                customAvatarUrl = '';
+                chatAvatarInput.value = '';
+                dpPreviewWrap.innerHTML = '🖼️';
+                clearAvatarBtn.classList.add('hidden');
+            });
+
             /* ---------------------------------------------------------
-               13. EVENT BINDINGS (TABS, SWIPE, KEYBOARD, BUTTONS)
+               18. ALL EVENT BINDINGS (TABS, HOLD-TO-PAUSE, SWIPE, MODALS)
             ---------------------------------------------------------- */
             // Input Mode Tabs
             const inputTabBtns = document.querySelectorAll('.input-tab-btn');
             const inputTabPanels = document.querySelectorAll('.input-tab-panel');
-
             inputTabBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
                     clearInputError();
@@ -1719,17 +2834,15 @@
                 });
             });
 
-            // File input & Drag-and-Drop
+            // File Upload & Drag-and-Drop
             const fileInput = document.getElementById('chatFileInput');
             const dropZone = document.getElementById('dropZone');
-
             fileInput.addEventListener('change', (e) => {
                 if (e.target.files && e.target.files[0]) {
                     handleUploadedFile(e.target.files[0]);
                     e.target.value = '';
                 }
             });
-
             dropZone.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 dropZone.classList.add('bg-emerald-500/20', 'border-emerald-300');
@@ -1745,67 +2858,130 @@
                 }
             });
 
-            // Paste & URL & Demo buttons
+            // Main Action Buttons
             document.getElementById('analyzePasteBtn').addEventListener('click', () => {
-                const text = document.getElementById('chatTextInput').value.trim();
-                const name = document.getElementById('chatNamePaste').value.trim();
-                processAndLaunch(text, name);
+                processAndLaunch(
+                    document.getElementById('chatTextInput').value.trim(),
+                    document.getElementById('chatNamePaste').value.trim()
+                );
             });
-
             document.getElementById('fetchUrlBtn').addEventListener('click', handleUrlFetch);
-
             document.getElementById('launchDemoBtn').addEventListener('click', () => {
-                const demoText = generateDemoChatText();
-                processAndLaunch(demoText, 'Late Night Squad 🔥');
+                processAndLaunch(generateDemoChatText(), 'College Squad 🔥');
             });
 
-            // Navigation & Mode buttons
             document.getElementById('brandHomeBtn').addEventListener('click', returnToUploadStudio);
             newRecapBtn.addEventListener('click', returnToUploadStudio);
             document.getElementById('modeStoryBtn').addEventListener('click', () => switchViewMode('story'));
             document.getElementById('modeDashBtn').addEventListener('click', () => switchViewMode('dashboard'));
-            document.getElementById('downloadPosterBtn').addEventListener('click', downloadRecapPoster);
+            document.getElementById('openPosterStudioBtn').addEventListener('click', openPosterStudio);
+            document.getElementById('shareWhatsAppTopBtn').addEventListener('click', shareRecapPosterNative);
             document.getElementById('copySummaryBtn').addEventListener('click', copyRecapSummary);
+            document.getElementById('saveCurrentSlideBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                exportCurrentSlidePng();
+            });
+
+            // Audio Toggle & 3-Mood Selector
             document.getElementById('musicToggleBtn').addEventListener('click', () => AudioEngine.toggle());
+            document.getElementById('musicMoodSelect').addEventListener('change', (e) => {
+                AudioEngine.applyMood(e.target.value);
+                showToast(`Music vibe: ${e.target.options[e.target.selectedIndex].text} 🎵`);
+            });
 
             // Story Controls
-            document.getElementById('prevSlideBtn').addEventListener('click', () => {
+            document.getElementById('prevSlideBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
                 if (currentSlideIdx > 0) renderStorySlide(currentSlideIdx - 1);
             });
-            document.getElementById('nextSlideBtn').addEventListener('click', () => {
+            document.getElementById('nextSlideBtn').addEventListener('click', (e) => {
+                e.stopPropagation();
                 if (currentSlideIdx < TOTAL_SLIDES - 1) renderStorySlide(currentSlideIdx + 1);
                 else renderStorySlide(0);
             });
-            storyAutoBtn.addEventListener('click', () => {
+            storyAutoBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
                 autoPlayEnabled = !autoPlayEnabled;
-                storyAutoBtn.textContent = autoPlayEnabled ? '⏸ Auto' : '▶ Auto';
-                if (autoPlayEnabled) resetAutoPlayTimer();
-                else clearInterval(autoPlayTimer);
+                storyAutoBtn.textContent = autoPlayEnabled ? '⏸' : '▶';
             });
 
-            // Keyboard Arrows for Story Navigation
-            window.addEventListener('keydown', (e) => {
-                if (recapView.classList.contains('hidden') || storySection.classList.contains('hidden')) return;
-                if (e.key === 'ArrowRight') {
-                    if (currentSlideIdx < TOTAL_SLIDES - 1) renderStorySlide(currentSlideIdx + 1);
-                } else if (e.key === 'ArrowLeft') {
-                    if (currentSlideIdx > 0) renderStorySlide(currentSlideIdx - 1);
-                }
-            });
+            // Hold-to-Pause + Edge-Tap + Swipe Gestures on Story Stage
+            let pointerDownX = 0, pointerDownTime = 0, holdTimer = null;
 
-            // Touch Swipe on Story Card
-            let swipeStartX = 0;
-            storyStage.addEventListener('touchstart', (e) => {
-                swipeStartX = e.touches[0].clientX;
-            }, { passive: true });
+            function beginHold(clientX, target) {
+                if (target.closest('button')) return;
+                pointerDownX = clientX;
+                pointerDownTime = performance.now();
+                holdTimer = setTimeout(() => {
+                    isHoldingStory = true;
+                    storyHoldBadge.classList.remove('hidden');
+                }, 180);
+            }
 
-            storyStage.addEventListener('touchend', (e) => {
-                const dx = e.changedTouches[0].clientX - swipeStartX;
+            function endHold(clientX, target) {
+                clearTimeout(holdTimer);
+                const wasHolding = isHoldingStory;
+                isHoldingStory = false;
+                storyHoldBadge.classList.add('hidden');
+                if (target.closest('button')) return;
+
+                const dx = clientX - pointerDownX;
+                const elapsed = performance.now() - pointerDownTime;
+
                 if (Math.abs(dx) > 45) {
+                    // Swipe Left/Right
                     if (dx < 0 && currentSlideIdx < TOTAL_SLIDES - 1) renderStorySlide(currentSlideIdx + 1);
                     else if (dx > 0 && currentSlideIdx > 0) renderStorySlide(currentSlideIdx - 1);
+                } else if (!wasHolding && elapsed < 250) {
+                    // Tap Left/Right edges of the story card
+                    const rect = storyStage.getBoundingClientRect();
+                    const relX = (clientX - rect.left) / rect.width;
+                    if (relX < 0.28 && currentSlideIdx > 0) renderStorySlide(currentSlideIdx - 1);
+                    else if (relX > 0.72 && currentSlideIdx < TOTAL_SLIDES - 1) renderStorySlide(currentSlideIdx + 1);
                 }
-            }, { passive: true });
+            }
+
+            storyStage.addEventListener('pointerdown', (e) => beginHold(e.clientX, e.target));
+            storyStage.addEventListener('pointerup', (e) => endHold(e.clientX, e.target));
+            storyStage.addEventListener('pointercancel', () => {
+                clearTimeout(holdTimer);
+                isHoldingStory = false;
+                storyHoldBadge.classList.add('hidden');
+            });
+
+            // Poster Studio Modal & 4 Theme Switcher
+            document.getElementById('closePosterModalBtn').addEventListener('click', closePosterStudio);
+            posterStudioModal.addEventListener('click', (e) => { if (e.target === posterStudioModal) closePosterStudio(); });
+            document.getElementById('studioDownloadBtn').addEventListener('click', downloadStudioPoster);
+            document.getElementById('studioShareBtn').addEventListener('click', shareRecapPosterNative);
+
+            const themeBtns = document.querySelectorAll('.poster-theme-btn');
+            themeBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    activePosterTheme = btn.dataset.posterTheme;
+                    themeBtns.forEach((b) => {
+                        b.className = 'poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5 text-slate-300 hover:text-white cursor-pointer transition-all';
+                    });
+                    btn.className = 'poster-theme-btn px-3 py-2.5 rounded-xl text-xs font-extrabold border border-emerald-400 bg-emerald-500/20 text-emerald-200 cursor-pointer transition-all';
+                    renderPosterCanvas(activePosterTheme);
+                });
+            });
+
+            // Member Roast Modal Close
+            document.getElementById('closeMemberModalBtn').addEventListener('click', closeMemberModal);
+            memberModal.addEventListener('click', (e) => { if (e.target === memberModal) closeMemberModal(); });
+
+            // Keyboard Shortcuts (Arrows & Escape)
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeMemberModal();
+                    closePosterStudio();
+                    return;
+                }
+                if (recapView.classList.contains('hidden') || storySection.classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight' && currentSlideIdx < TOTAL_SLIDES - 1) renderStorySlide(currentSlideIdx + 1);
+                else if (e.key === 'ArrowLeft' && currentSlideIdx > 0) renderStorySlide(currentSlideIdx - 1);
+            });
         })();
     </script>
 </body>
